@@ -134,7 +134,7 @@ async function openCheckout(title, sub, getSecret) {
 
 // ---------------------------------------------------------------- store
 // prices and what's in each pack come from the server (/config: the staff price page changes them); these are the words
-// around them. A pack: 1 main admin + admins (A keys, Central Control), users (U keys, Central Usage), 1 Central Pedal
+// around them. A pack: 1 main admin + admins (A keys, Central Control), users (U keys, Central Usage), 1 Central Deck
 // Control (P key) and Central Services slots.
 const packs = [
   { id: "pack-lite", name: "Lite", who: "A small team getting started" },
@@ -143,7 +143,7 @@ const packs = [
   { id: "pack-ultra", name: "Ultra", who: "Large churches and production companies", addon: "ultra-plus10" },
 ];
 const products = [
-  { id: "pedal", tag: "Built pedal", name: "Central Pedal", per: "one-time", icon: "central-pedal", desc: "Your pads, multitracks and click play from the pedal on the floor, and the other apps follow it.", pts: ["We build and test it before it ships", "The software is already on it, so it needs no key. It also comes with a P key for Central Pedal Control", "Ships to the US and Canada"] },
+  { id: "pedal", tag: "Built pedal", name: "Central Deck", per: "one-time", icon: "central-pedal", desc: "Your pads, multitracks and click play from the pedal on the floor, and the other apps follow it.", pts: ["We build and test it before it ships", "The software is already on it, so it needs no key. It also comes with a P key for Central Pedal Control", "Ships to the US and Canada"] },
   { id: "pad-pedal", tag: "Built pedal", name: "Central Swell", per: "one-time", icon: "central-pedal", art: "/img/apps/swell/render-hero.webp", desc: "Pads under every song from four footswitches, a fader and a touch screen, built like a small Central Deck.", pts: ["We build and test it before it ships", "The software is already on it, and it never needs a key", "Central Pedal Control can connect to it and switch between it and your other pedals", "Ships to the US and Canada"] },
   { id: "admin", tag: "A key", name: "Central Control", per: "per admin computer", icon: "central-control", pts: ["For whoever's at the desk. It runs the lights, lyrics and slides, the cameras and the in-ear mixes. Windows, macOS and Linux."] },
   { id: "user", tag: "U key", name: "Central Usage", per: "per musician", icon: "central-usage", pts: ["One for each musician. They get their chart, the lyrics, an instrument and their own in-ear mix, at church or at home. It runs on computers, phones and tablets.", "On a computer it'll load the plugins you already own, in VST3, Audio Units, CLAP or LV2."] },
@@ -700,7 +700,7 @@ async function renderAccount(note) {
     <div class="card wide" id="churchCard"><h3>Your church</h3><div class="muted">Loading…</div></div>
     ${me.church && me.church.role !== "user" ? `<div class="card wide" id="teamsCard"><h3>Teams</h3><div class="muted">Loading…</div></div>` : ""}
     <div class="card" id="tracksCard"><h3>Central Tracks</h3><div class="status ${me.subscribed ? "on" : ""}" style="font:500 .85rem var(--mono)">${me.subscribed ? "Unlimited, " + dollars(subPrice()) + " a month" : "Not subscribed"}</div>
-      <p class="muted" style="margin:0;font-size:.92rem">In Central Pedal or Central Pedal Control: <b>+ Add songs → Central Tracks</b>. Set the server to <code style="user-select:all">${esc(location.origin)}</code> and sign in with ${esc(me.email)}.</p>
+      <p class="muted" style="margin:0;font-size:.92rem">In Central Deck or Central Pedal Control: <b>+ Add songs → Central Tracks</b>. Set the server to <code style="user-select:all">${esc(location.origin)}</code> and sign in with ${esc(me.email)}.</p>
       <a class="btn ghost small" href="/#downloads" style="justify-self:start">Download the apps</a></div>
     <div class="card wide" id="pkgCard"><h3>Sound plans</h3><div class="muted">Loading…</div></div>
     ${me.church ? `<div class="card" id="slotsCard"><h3>Central Services</h3><div class="muted">Loading…</div></div>` : ""}
@@ -784,7 +784,7 @@ async function showPurchases(thanks) {
     ${p.packages.map((k) => `<div class="pu-key"><code>${esc(k.key)}</code>${copyBtn(k.key)}<span class="muted" style="font-size:.88rem">${esc(k.plans)}${k.who ? " · for " + esc(k.who) : ""}${k.until ? " · until " + esc(date(k.until)) : ""}</span></div>`).join("")}
     <p class="muted" style="margin:0;font-size:.9rem">In any app: <b>Settings → Packages → Add a package</b>, and paste the key. Then <b>Libraries → Install</b>, or download the library here and use <b>Install from a file…</b></p>
     ${p.libraries.length ? `<div class="pu-btns">${p.libraries.map((l) => `<a class="btn ghost small" href="${esc(l.link)}">Download ${esc(l.name)}</a>`).join("")}</div>` : ""}</div>`;
-  const pedalPart = (p) => `<div class="pu-part"><h4><img src="/brand/central-pedal.svg" alt="">Central Pedal</h4><p style="margin:0">${p.held ? "We're checking the order before it ships." : p.shipsTo ? "It ships to " + esc(p.shipsTo) + "." : "It ships to the address you gave."} It arrives ready, with its software on the card, and needs no key. The first time it starts, set it up from your phone:</p><ol class="steps">${p.setup.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></div>`;
+  const pedalPart = (p) => `<div class="pu-part"><h4><img src="/brand/central-pedal.svg" alt="">Central Deck</h4><p style="margin:0">${p.held ? "We're checking the order before it ships." : p.shipsTo ? "It ships to " + esc(p.shipsTo) + "." : "It ships to the address you gave."} It arrives ready, with its software on the card, and needs no key. The first time it starts, set it up from your phone:</p><ol class="steps">${p.setup.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></div>`;
   const card = (p) => `<div class="pu-card" data-pu="${esc(p.id)}"><div class="pu-head"><div><h3>${esc(p.title)}</h3><div class="pu-meta">${[p.date ? date(p.date) : "", p.church ? esc(p.church) : "", p.total ? dollars(p.total) + (p.type === "subscription" ? " a month" : p.type === "plan" ? " a year" : "") : "", p.slots ? p.slots + " Central Services slots" : ""].filter(Boolean).join(" · ")}</div></div>
       <span class="pu-status${p.status === "active" || p.status === "paid" ? "" : " off"}">${esc(p.status === "paid" || p.status === "active" ? (p.type === "order" ? "Paid" : "Active") : p.status === "review" ? "Being checked" : p.status === "refunded" ? "Refunded" : p.status === "canceled" ? "Ended" : p.status)}</span></div>
     ${p.renewText ? `<p class="muted" style="margin:0;font-size:.92rem">${esc(p.renewText)}${p.renews ? " Next renewal: " + esc(date(p.renews)) + "." : ""}</p>` : ""}
@@ -824,10 +824,10 @@ async function showDownloads(thanks) {
   // (the pedal's own update file and how its software goes on are the owner's only: everyone else writes in for it)
   const NO_NET = `No internet at church? <a href="/help/#contact">Write to me</a> and I'll send you the pedal update for a USB stick.`;
   const OWNER_SLOT = me && me.owner ? `<div data-owner-pedal></div>` : "";
-  const pedalCard = (p) => `<div class="dl-card"><div class="dl-head"><img src="/brand/central-pedal.svg" alt=""><div><h3>Central Pedal</h3><span class="muted">${p.held ? "Being checked before it ships" : p.shipsTo ? "Ships to " + esc(p.shipsTo) : "Ships to the address you gave"}</span></div></div>
+  const pedalCard = (p) => `<div class="dl-card"><div class="dl-head"><img src="/brand/central-pedal.svg" alt=""><div><h3>Central Deck</h3><span class="muted">${p.held ? "Being checked before it ships" : p.shipsTo ? "Ships to " + esc(p.shipsTo) : "Ships to the address you gave"}</span></div></div>
     <p style="margin:0">It arrives with its card in and its software on it, and needs no key. The first time it starts, set it up from your phone:</p><ol class="steps">${pub.pedalSetup.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
     <p class="muted" style="margin:0;font-size:.9rem">It comes with a P key for Central Pedal Control (its card is here too), to get your songs ready at home.</p><p class="muted" style="margin:0;font-size:.9rem">${NO_NET}</p>${OWNER_SLOT}</div>`;
-  const pedalPublic = `<div class="dl-card"><div class="dl-head"><img src="/brand/central-pedal.svg" alt=""><div><h3>Central Pedal</h3><span class="muted">Software built in · needs no key</span></div></div>
+  const pedalPublic = `<div class="dl-card"><div class="dl-head"><img src="/brand/central-pedal.svg" alt=""><div><h3>Central Deck</h3><span class="muted">Software built in · needs no key</span></div></div>
     <p style="margin:0">It arrives with its card in and its software on it, and needs no key. The first time it starts, set it up from your phone:</p><ol class="steps">${pub.pedalSetup.map((s) => `<li>${esc(s)}</li>`).join("")}</ol><p class="muted" style="margin:0;font-size:.9rem">${NO_NET}</p>${OWNER_SLOT}</div>`;
   const sv = pub.services;
   const servicesCard = `<div class="dl-card"><div class="dl-head"><img src="/brand/${esc(sv.icon)}.svg" alt=""><div><h3>${esc(sv.name)}</h3><span class="muted">${esc(sv.runsOn)}</span></div></div>
@@ -839,12 +839,12 @@ async function showDownloads(thanks) {
     <div style="display:flex;gap:.5rem;flex-wrap:wrap">${PLATFORM !== "ipad" && dlLink(pr) ? `<a class="btn" href="${esc(dlLink(pr))}">Download ${esc(pr.name)}</a>` : ""}<a class="btn ghost" href="${esc(pr.web)}">Open it in the browser</a></div>${otherFiles(pr)}</div>` : "";
   const pkgCard = d && d.packages.length ? `<div class="dl-card"><div class="dl-head"><div><h3>Sound plans</h3><span class="muted">Package keys</span></div></div>
     <div class="dl-keys">${d.packages.map((k) => `<div class="dl-key"><code>${esc(k.key)}</code>${copyBtn(k.key)} <span class="muted">· ${esc(k.plans)}${k.church ? " · from " + esc(k.church) : ""} · until ${esc(longDate(k.until))}</span></div>`).join("")}</div>
-    <p style="margin:0">In any app (Central Pedal, Central Pedal Control, Central Control, Central Usage): <b>Settings → Packages → Add a package</b>, and paste the key. It works on ${cfg.packageDevices || 3} of your devices at a time, each a different app (say Central Usage, Central Control and a Central Pedal).</p></div>` : "";
+    <p style="margin:0">In any app (Central Deck, Central Pedal Control, Central Control, Central Usage): <b>Settings → Packages → Add a package</b>, and paste the key. It works on ${cfg.packageDevices || 3} of your devices at a time, each a different app (say Central Usage, Central Control and a Central Deck).</p></div>` : "";
   const libSection = librariesHtml(libs, d);
   const mine = d ? d.apps : [], kinds = mine.map((a) => a.kind), rest = pub.apps.filter((a) => kinds.indexOf(a.kind) < 0);
   const yours = d && (mine.length || d.pedals.length || d.packages.length);
   const all = `<div class="dl-grid">${d && d.pedals.length ? "" : pedalPublic}${rest.map(appCard).join("")}${servicesCard}${productionCard}</div>`;
-  el.innerHTML = `<div class="sec-head"><h2>Downloads</h2><p>${esc(thanks || (me ? "Your apps and keys first, then every other app." : "Download any of the apps. Each one asks for its key the first time it opens: after you buy, your keys are on your Account page and in your email. Central Pedal, Central Services and Central Production need no key."))}</p></div>
+  el.innerHTML = `<div class="sec-head"><h2>Downloads</h2><p>${esc(thanks || (me ? "Your apps and keys first, then every other app." : "Download any of the apps. Each one asks for its key the first time it opens: after you buy, your keys are on your Account page and in your email. Central Deck, Central Services and Central Production need no key."))}</p></div>
     ${!me ? `<p style="margin:0 0 1rem"><a class="btn small" href="/#account">Sign in to see your keys here</a></p>` : ""}
     ${yours ? `<h3 class="dl-h">Yours</h3><div class="dl-grid">${d.pedals.map(pedalCard).join("")}${mine.map(appCard).join("")}${pkgCard}</div><h3 class="dl-h">Every other app</h3>` : me ? `<p class="muted">No keys here yet. Keys your church gives you come by email; keys you buy for yourself ("Just me") show up here and in your email. <a href="/pricing/">Visit the store</a>.</p>` : ""}
     ${all}
@@ -911,7 +911,7 @@ function showNext(o) {
 async function renderPackages() {
   const el = $("#pkgCard"); if (!el) return;
   let r; try { r = await api("GET", "/packages/mine"); } catch (e) { el.innerHTML = `<h3>Sound plans</h3><div class="err">${esc(e.message)}</div>`; return; }
-  const how = `<p class="muted" style="margin:0;font-size:.9rem">On each device (Central Pedal, Central Pedal Control, Central Control or Central Usage): <b>Settings → Packages → Add a package</b>, and paste the key. A key works on ${cfg.packageDevices || 3} of your devices at a time, each a different app (say Central Usage, Central Control and a Central Pedal; never two of the same).</p>`;
+  const how = `<p class="muted" style="margin:0;font-size:.9rem">On each device (Central Deck, Central Pedal Control, Central Control or Central Usage): <b>Settings → Packages → Add a package</b>, and paste the key. A key works on ${cfg.packageDevices || 3} of your devices at a time, each a different app (say Central Usage, Central Control and a Central Deck; never two of the same).</p>`;
   if (!r.packages.length) { el.innerHTML = `<h3>Sound plans</h3><p class="muted" style="margin:0">No sound plans yet. <a href="/pricing/#plans">See the plans</a>: you get a package key by email, then paste it in any app's Settings → Packages.</p>`; return; }
   el.innerHTML = `<h3>Sound plans</h3><div class="pkgs">${r.packages.map((p) => `<div class="pkg${p.ok ? "" : " ended"}">
       <div class="pkg-top"><code style="user-select:all">${esc(p.key)}</code><button class="btn small ghost" data-pkcopy="${esc(p.key)}">Copy</button></div>

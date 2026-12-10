@@ -48,10 +48,10 @@ async function sendConfirm(row) {
   const link = confirmLink(row);
   const r = await sendMail(row.email, "Confirm your email for Motion Audio updates",
     "Hi" + (row.name ? " " + row.name : "") + ",\n\nThanks for signing up for updates from Motion Audio. Press this link to confirm it was you:\n\n" + link +
-      "\n\nOnce you do, I'll email you when Central Pedal goes on Kickstarter and when there's something new to show you. If you didn't ask for this, just ignore this email and you won't hear from me again.\n\nSam, Motion Audio" + footerText(),
+      "\n\nOnce you do, I'll email you when Central Deck goes on Kickstarter and when there's something new to show you. If you didn't ask for this, just ignore this email and you won't hear from me again.\n\nSam, Motion Audio" + footerText(),
     "<p>Hi" + (row.name ? " " + escHtml(row.name) : "") + ",</p><p>Thanks for signing up for updates from Motion Audio. Press the button to confirm it was you.</p>" +
       '<p><a href="' + escHtml(link) + '" style="display:inline-block;background:#15181D;color:#ECE7DD;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">Yes, sign me up</a></p>' +
-      "<p>Once you do, I'll email you when Central Pedal goes on Kickstarter and when there's something new to show you. If you didn't ask for this, just ignore this email and you won't hear from me again.</p><p>Sam, Motion Audio</p>" + footerHtml());
+      "<p>Once you do, I'll email you when Central Deck goes on Kickstarter and when there's something new to show you. If you didn't ask for this, just ignore this email and you won't hear from me again.</p><p>Sam, Motion Audio</p>" + footerHtml());
   if (r.sent) await q("UPDATE launch_list SET confirm_sent_at=now() WHERE id=$1", [row.id]);
   return r;
 }
@@ -59,7 +59,7 @@ async function sendConfirm(row) {
 // a small page for the confirm link (it's opened from an email, so it gets a page, not JSON)
 function page(res, title, text, status = 200) {
   res.status(status).type("html").send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escHtml(title)} | Motion Audio</title><link rel="stylesheet" href="/site.css"></head>
-<body><main class="wrap" style="max-width:560px;padding:4rem 1.2rem"><p class="label">Motion Audio updates</p><h1 style="font-size:1.8rem">${escHtml(title)}</h1><p>${text}</p><p><a class="btn ghost" href="/apps/pedal/">Back to Central Pedal</a></p></main></body></html>`);
+<body><main class="wrap" style="max-width:560px;padding:4rem 1.2rem"><p class="label">Motion Audio updates</p><h1 style="font-size:1.8rem">${escHtml(title)}</h1><p>${text}</p><p><a class="btn ghost" href="/apps/pedal/">Back to Central Deck</a></p></main></body></html>`);
 }
 
 export function routes(api, { wrap, requireUser }) {
@@ -93,11 +93,11 @@ export function routes(api, { wrap, requireUser }) {
 
   api.get("/launch-list/confirm", wrap(async (req, res) => {
     let row = await one("SELECT * FROM launch_list WHERE token=$1", [clip(req.query.t, 100)]);
-    if (!row) return page(res, "That link didn't work", "It may be old or cut short. You can sign up again on the <a href=\"/apps/pedal/#launch-list\">Central Pedal page</a>.", 404);
+    if (!row) return page(res, "That link didn't work", "It may be old or cut short. You can sign up again on the <a href=\"/apps/pedal/#launch-list\">Central Deck page</a>.", 404);
     if (!row.confirmed_at || row.unsubscribed_at) row = await one("UPDATE launch_list SET confirmed_at=now(), unsubscribed_at=NULL WHERE id=$1 RETURNING *", [row.id]);
     const s = await syncIn(row).catch((e) => ({ synced: false, why: e.message }));
     if (!s.synced && listOn) console.error("launch list sync:", s.why);
-    page(res, "You're on the list", "Thanks. I'll email you when Central Pedal goes on Kickstarter and when there's something new to show you. Every email has a link to leave the list, and I won't share your address with anyone.");
+    page(res, "You're on the list", "Thanks. I'll email you when Central Deck goes on Kickstarter and when there's something new to show you. Every email has a link to leave the list, and I won't share your address with anyone.");
   }));
 
   // staff: how many are on it, and whether the website is set up to add them to Resend

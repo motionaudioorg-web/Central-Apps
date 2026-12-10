@@ -1,4 +1,4 @@
-/* Motion Audio Central - the pop-up keyboard (10.8): ⌘K / Ctrl+K in Central Production, Central Usage and Central Pedal
+/* Motion Audio Central - the pop-up keyboard (10.8): ⌘K / Ctrl+K in Central Production, Central Usage and Central Deck
  * Control. (The command search moved to ⌘P / Ctrl+P. In an app with nothing to play, ⌘K still opens the search.)
  *
  * A piano strip pops up along the bottom of the window and plays whatever the page says is playing: the DAW's selected
@@ -16,7 +16,7 @@
  *   CKeys.wants()       true once a target is registered: ⌘K is the keyboard in this app
  *   CKeys.light(note, on)    CKeys.refresh()    CKeys.octave(n?)    CKeys.velocity(v?)
  *
- * Shared file: server/public/daw/keys-popup.js. js/keys-popup.js is a copy for the Central Pedal's own page (Central
+ * Shared file: server/public/daw/keys-popup.js. js/keys-popup.js is a copy for the Central Deck's own page (Central
  * Pedal Control): copy it across after changing this one (central-production/test-web.mjs checks they're the same). */
 (function () {
   "use strict";

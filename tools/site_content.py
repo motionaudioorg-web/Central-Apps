@@ -5,20 +5,20 @@
 SUPPORT_EMAIL = "support@motionaudio.org"   # (the server's SUPPORT_EMAIL default; the Help page shows it)
 
 PLATFORMS = {
-    "pedal": "Built in to the Central Pedal",
+    "pedal": "Built in to the Central Deck",
     "mac": "Mac", "win": "Windows", "linux": "Linux", "ios": "iPhone and iPad", "android": "Android", "web": "Web browser",
 }
 
 APPS = [
     {
-        "slug": "pedal", "name": "Central Pedal", "icon": "central-pedal", "manual": "/apps/central-pedal.html",
+        "slug": "pedal", "name": "Central Deck", "icon": "central-pedal", "manual": "/apps/central-pedal.html",
         "tag": "The pedal at the worship leader's feet",
         "lede": "A floor unit that plays your multitracks and pads, shows the band the lyrics and the chart, and runs your guitar or keys rig and a looper. It has a 7-inch touch screen, a 5-inch screen you can read from a step back, 8 footswitches, 14 knobs and 4 sliders, and a little screen beside each control that says what it does. We build and test each one. It's coming in the middle of 2027.",
         "who": ["Worship leader", "Keys player"], "platforms": ["pedal"],
         "buy": {"add": "pedal", "label": "Coming mid 2027", "soon": True, "list": True, "note": "It'll be $650, paid once, with the software already on it. The pedal never needs a key, and it keeps itself up to date."},
         "shot": "pedal-render-hero",
         "renders": ["pedal-render-front", "pedal-render-top", "pedal-render-screens", "pedal-render-right", "pedal-render-back"],
-        "render_note": "These are renders of the rev E case, not photos, so the finish on the real one may look a little different. What's on the screens is the real Central Pedal software.",
+        "render_note": "These are renders of the rev E case, not photos, so the finish on the real one may look a little different. What's on the screens is the real Central Deck software.",
         "groups": [
             ("On stage", [
                 ("The song you're on", "LIVE shows the setlist, the song's key, tempo and time left, and each section as a button, in type big enough to read from where you stand."),
@@ -251,7 +251,7 @@ APPS = [
             ]),
             ("Getting your work out", [
                 ("Export", "Save as WAV or MP3, as stems, or as an SF2 or SFZ instrument. Plugin automation is included in what you export."),
-                ("Straight to the Central Pedal", "Export for Central Pedal makes one zip with the parts, the click, the spoken guide, the chart and the sections. Central Pedal Control reads it as a multitrack, sections and all."),
+                ("Straight to the Central Deck", "Export for Central Deck makes one zip with the parts, the click, the spoken guide, the chart and the sections. Central Pedal Control reads it as a multitrack, sections and all."),
                 ("Install into my apps", "Puts what you made straight into Central Control and Central Usage on this computer."),
                 ("Publish", "Send it to Make & sell or Central Tracks, and get paid when people use it."),
                 ("Saved to your account", "The desktop app and the website open the same projects."),
@@ -320,7 +320,7 @@ PRICING_FAQ = [
 # the Help page's FAQ: (group, [(question, answer)]) - written in Sam's voice (docs/VOICE.md)
 HELP_FAQ = [
     ("Getting started", [
-        ("Which apps do I need?", "Most churches use Central Control at the desk, Central Usage for the musicians, Central Services for the schedule and Central Pedal Control to get the pedal ready. A church pack has all four. Add the Central Pedal if you want pads and tracks on the floor. Apps → Compare goes through it app by app."),
+        ("Which apps do I need?", "Most churches use Central Control at the desk, Central Usage for the musicians, Central Services for the schedule and Central Pedal Control to get the pedal ready. A church pack has all four. Add the Central Deck if you want pads and tracks on the floor. Apps → Compare goes through it app by app."),
         ("How do I set up the pedal?", "Plug in the power and your in-ears or the desk, and press the power button. The pedal's own touch screen walks you through joining your church's Wi-Fi, naming the pedal and signing in. After that, build a setlist in Central Pedal Control and press Upload. The setup guide in the Help Center has every step."),
         ("How do the apps find each other?", "On the same network they find each other by themselves. If your network keeps devices apart, type the pedal's address into Connect. You'll find it under Settings → About & power on the pedal."),
     ]),
@@ -459,11 +459,11 @@ UPCOMING = {
         "name": "The Control Box", "when": "Kickstarter, July 2027",
         "line": "One box at your sound desk. Its software decides what it does.",
         "text": [
-            "The Control Box connects to your church network, your sound board and the Central Pedal, and it tells every input box and output box what to do. Inside is a state-of-the-art chip. The hardware is the same whatever you use it for. You pick its job by picking its software: The Pedal, The In-Ears or Central Wave.",
+            "The Control Box connects to your church network, your sound board and the Central Deck, and it tells every input box and output box what to do. Inside is a state-of-the-art chip. The hardware is the same whatever you use it for. You pick its job by picking its software: The Pedal, The In-Ears or Central Wave.",
             "It's a black 1U box with gold lettering, only 140 mm deep, so it fits a shallow rack. One long 6.9-inch colour screen runs across the front. It shows what the box is doing, every channel's level and how fast each network link is running. A push-knob pages through it, and a USB-C port on the front lets you plug in a computer to set it up.",
         ],
         "features": [
-            ("Three networks", "Locking network jacks (etherCON): NETWORK for the church network and your sound board, PEDAL for the Central Pedal. A third link runs to the input and output boxes: up through the stack on the rack version, or from a BOXES jack on the standalone."),
+            ("Three networks", "Locking network jacks (etherCON): NETWORK for the church network and your sound board, PEDAL for the Central Deck. A third link runs to the input and output boxes: up through the stack on the rack version, or from a BOXES jack on the standalone."),
             ("Talks to your sound board", "AES67 to and from your sound board over the network. Dante boards work in their AES67 mode."),
             ("Up to 16 boxes", "Add input boxes and output boxes in any mix, up to 16, and set them all up from Central Control."),
             ("Plugins on every mix", "It shapes each mix with our own plugins or VST3 plugins you've installed, and you can change any of it by hand."),
@@ -525,7 +525,7 @@ IO = {
          "line": "The brain. It runs The Pedal, The In-Ears or Central Wave.",
          "text": "The control box connects to your church network, your sound board and the pedal, and it decides what every other box does. It has a state-of-the-art chip inside and runs one of three programs: The Pedal, The In-Ears or Central Wave. It shapes each mix with our own plugins or VST3 plugins you've installed, and you can change any of it by hand. One long colour screen across the front shows what it's doing, every channel's level and how fast each network link is running.",
          "specs": [("Computer", "A state-of-the-art chip with 8 GB of memory"), ("Software", "One of: The Pedal, The In-Ears, Central Wave (from February 2028)"),
-                   ("Network", "Locking network jacks (etherCON): NETWORK for the church network and your sound board, PEDAL for the Central Pedal, and BOXES on the standalone version"),
+                   ("Network", "Locking network jacks (etherCON): NETWORK for the church network and your sound board, PEDAL for the Central Deck, and BOXES on the standalone version"),
                    ("Audio over the network", "AES67 to and from your sound board. Dante boards work in their AES67 mode"),
                    ("Boxes", "Up to 16 output and input boxes"),
                    ("Rack version", "Sits at the bottom of the stack and powers every box on top of it"),
@@ -688,7 +688,7 @@ PROJECTS = {
     "coming": {"title": "Coming", "text": "None of these are for sale yet, and some details will change before they ship."},
     "groups": [
         {"when": "Mid 2027", "note": "", "items": [
-            {"id": "central-pedal", "name": "Central Pedal", "icon": "central-pedal", "chip": "Coming mid 2027", "shot": "pedal-render-hero",
+            {"id": "central-pedal", "name": "Central Deck", "icon": "central-pedal", "chip": "Coming mid 2027", "shot": "pedal-render-hero",
              "line": "The pedal at the worship leader's feet. It plays your tracks and pads, shows the band the chart and the lyrics, and runs your guitar or keys rig, all from 8 footswitches and a 7-inch touch screen.",
              "href": "/apps/pedal/", "go": "See what it does"},
             {"id": "swell", "name": "Central Swell", "chip": "Coming mid 2027", "shot": "swell-render-hero",

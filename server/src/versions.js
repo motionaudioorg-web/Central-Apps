@@ -1,6 +1,6 @@
 // Version numbers: 9.0, 9.1 … 9.9, then 10.0. Each .1 is a full release; a fix is the third number (9.4.1).
 // Update coverage: a Central Control (A) or Central Usage (U) key bought while 8.4 is current gets every update through
-// 9.4 (ten full releases); renewing ($20 a key) moves that to ten full releases past the current one. Central Pedal and
+// 9.4 (ten full releases); renewing ($20 a key) moves that to ten full releases past the current one. Central Deck and
 // Central Pedal Control (P) keys get updates forever. An app never stops working - it just doesn't install versions
 // past its key's coverage.
 // Versions are compared as "tenths": 9.4.2 -> 94. The current release comes from GitHub (the newest release of

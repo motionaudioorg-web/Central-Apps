@@ -1,6 +1,6 @@
 /* Central Production - the plugin builder (10.2; docs/PLUGIN-BUILDER.md).
  * Build an effect by dragging blocks onto a canvas and wiring them together, or by writing code - or both. What you
- * make is a Central FX plugin (.cmfx.json) that plays the same in every app: the Central Pedal, Central Usage,
+ * make is a Central FX plugin (.cmfx.json) that plays the same in every app: the Central Deck, Central Usage,
  * Central Control, the website's studio and Central Production.
  *
  *   var b = CPPluginBuilder.mount(element, plugin, { onChange(plugin), onTest(plugin) -> true if the host plays it })

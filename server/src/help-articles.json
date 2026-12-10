@@ -9,7 +9,7 @@
       "body": [
         { "t": "p", "text": "Central is a set of apps that find each other on your church's network. Most people only ever open one of them, the one that matches what they do on a Sunday. Here's who uses what." },
         { "t": "steps", "items": [
-          "**Central Pedal** is the box on the floor in front of the worship leader or the keys player. It plays your pads and multitracks, with the click and spoken cues, and shows the chart and the lyrics. You can plug a guitar or keyboard into it too. It comes from us built and ready to play.",
+          "**Central Deck** is the box on the floor in front of the worship leader or the keys player. It plays your pads and multitracks, with the click and spoken cues, and shows the chart and the lyrics. You can plug a guitar or keyboard into it too. It comes from us built and ready to play.",
           "**Central Pedal Control** is the same pedal app on your computer, tablet or phone. I use it at home to build the setlist and set up the songs, then send it all to the pedal with Upload.",
           "**Central Control** is for whoever runs the desk. Lights, lyrics, slides, cameras, the stream, in-ears and the run sheet all live here. The person in charge of it is the main admin, and anyone helping is an admin.",
           "**Central Usage** is for musicians and singers. It shows your own chart and the lyrics, plays your instrument sound, and gives you your own in-ear mix.",
@@ -21,8 +21,8 @@
     },
     {
       "slug": "set-up-the-central-pedal",
-      "title": "Setting up the Central Pedal",
-      "category": "Central Pedal",
+      "title": "Setting up the Central Deck",
+      "category": "Central Deck",
       "summary": "From the box to your first song. You'll need a phone and about fifteen minutes.",
       "body": [
         { "t": "p", "text": "This is how I set up a new pedal. Have your phone with you and know your church's Wi-Fi password. It takes about fifteen minutes." },
@@ -34,11 +34,11 @@
         ] },
         { "t": "h", "text": "Get it on your Wi-Fi" },
         { "t": "steps", "items": [
-          "On your phone, join the Wi-Fi called \"Central Pedal Setup\". The setup page should open by itself. If it doesn't, go to http://10.42.0.1 in your phone's browser.",
+          "On your phone, join the Wi-Fi called \"Central Deck Setup\". The setup page should open by itself. If it doesn't, go to http://10.42.0.1 in your phone's browser.",
           "Pick your church's Wi-Fi and type its password. Choose the touch screen you have, and a 4-digit code. If your church uses Central Control, use the main admin's code.",
           "Press Upload. The pedal joins your Wi-Fi, downloads the driver for your screen and restarts once. When it's back, Central Control and Central Pedal Control can find it."
         ] },
-        { "t": "img", "url": "/img/apps/pedal-live.webp", "alt": "The Central Pedal's LIVE screen: the setlist on the left, the song's sections, PAUSE and NEXT in the middle, pads below" },
+        { "t": "img", "url": "/img/apps/pedal-live.webp", "alt": "The Central Deck's LIVE screen: the setlist on the left, the song's sections, PAUSE and NEXT in the middle, pads below" },
         { "t": "h", "text": "Check the sound" },
         { "t": "steps", "items": [
           "On the pedal, open Settings → Sound → Test sound and press 1, then 2. You should hear a tone in the left ear, then the right.",
@@ -218,8 +218,8 @@
         { "t": "p", "text": "Every delay in the apps has a Sync to tempo switch. Turn it on and pick a note, like a quarter, a dotted eighth or an eighth triplet. The repeats land on that note at the song's tempo, and they follow when the next song is faster or slower. Turn it off and the delay keeps whatever time you set in milliseconds." },
         { "t": "p", "text": "Where to find it depends on where the delay is:" },
         { "t": "steps", "items": [
-          "On a pedal board (the Central Pedal, Central Control or Central Usage), tap the delay pedal, turn on Sync to tempo and pick the note.",
-          "For tracks, pads and buses on the Central Pedal, open FX and pick the note under Delay. With Central Plugins you can turn Sync to tempo off and type a time in milliseconds instead.",
+          "On a pedal board (the Central Deck, Central Control or Central Usage), tap the delay pedal, turn on Sync to tempo and pick the note.",
+          "For tracks, pads and buses on the Central Deck, open FX and pick the note under Delay. With Central Plugins you can turn Sync to tempo off and type a time in milliseconds instead.",
           "Central Control's shared delay is under Mix → Reverb & delay. Pick a note, or Free (ms). A delay you've put on a channel has its own Sync to tempo switch.",
           "In Central Production and the Central Usage Studio, the Delay effect has Sync to tempo, a note and a time. It follows tempo changes inside a song, and exports keep them.",
           "The Central FX delays (Delay, Tape Echo and Ping-Pong) have Sync to tempo with a note. The Dotted Eighth Delay follows the tempo on its own. Switch off Sync to song tempo if you'd rather set its tempo by hand.",

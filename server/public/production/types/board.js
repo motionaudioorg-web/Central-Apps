@@ -1,6 +1,6 @@
 /* Central Production - Pedal board: a chain of pedals from the catalogue (drives, amps, cabs, modulation, delays,
  * reverbs, studio tools), in the order the sound goes through them, with their knobs. It's the same board format as the
- * Central Pedal's Instrument page, so it installs into your apps and publishes to Make & sell as a Pedal board. */
+ * Central Deck's Instrument page, so it installs into your apps and publishes to Make & sell as a Pedal board. */
 (function () {
   "use strict";
   var Z = window.CMProj, H = window.CPHost, P = window.PPPedals;
@@ -61,7 +61,7 @@
   }
   window.CP.type({
     id: "board", name: "Pedal board", blurb: "A chain of pedals, amps and effects for an instrument",
-    long: "Put pedals from the catalogue in a row - drives, amps, cabinets, modulation, delays, reverbs, studio tools - and set their knobs. It's a board for the Central Pedal's Instrument page and Central Usage, and it publishes to Make & sell as a Pedal board.",
+    long: "Put pedals from the catalogue in a row - drives, amps, cabinets, modulation, delays, reverbs, studio tools - and set their knobs. It's a board for the Central Deck's Instrument page and Central Usage, and it publishes to Make & sell as a Pedal board.",
     create: function () { ui.sel = null; return { kind: "electric", chain: [], sound: null }; },
     mount: mount, unmount: function () { ui.el = null; }, changed: function () { draw(); },
     collect: function (project) { return { data: project.data, files: {} }; },

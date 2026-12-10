@@ -19,7 +19,7 @@ export const REPOS = () => [
 // what each release is, by its tag
 const GROUPS = [
   { id: "boards", name: "Boards and cases (order files, 3D models, manuals)", test: /^boards-/ },
-  { id: "pedal", name: "Central Pedal software and SD cards", test: /^pedal-v/ },
+  { id: "pedal", name: "Central Deck software and SD cards", test: /^pedal-v/ },
   { id: "io", name: "Control Box software (Central I/O)", test: /^io-v/ },
   { id: "boxes", name: "Input and Output box firmware", test: /^(input|output)-v/ },
   { id: "burner", name: "Central Burner", test: /^central-burner-v/ },
@@ -33,8 +33,8 @@ export const DOCS = [
   ["private", "docs/PAD-PEDAL.md", "Central Swell: the guide (parts, wiring, case, SD card)"],
   ["private", "hardware/pad-pedal/wiring/pad-pedal-wiring.pdf", "Central Swell: the wiring diagram (PDF)"],
   ["private", "hardware/pad-pedal/case/stl/", "Central Swell: the case to print (STL)"],
-  ["private", "hardware/pedal/docs/", "Central Pedal rev E: start here, ordering and assembly"],
-  ["private", "hardware/pedal/README.md", "Central Pedal rev E: the boards and case"],
+  ["private", "hardware/pedal/docs/", "Central Deck rev E: start here, ordering and assembly"],
+  ["private", "hardware/pedal/README.md", "Central Deck rev E: the boards and case"],
   ["private", "hardware/pad-pedal/renders/", "Central Swell: the pictures"],
   ["private", "central-io/README.md", "Central I/O: start here"],
   ["private", "central-io/docs/manuals/", "Central I/O: the manuals"],

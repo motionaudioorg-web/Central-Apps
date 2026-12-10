@@ -1,5 +1,5 @@
 /* Central Production - Pad: a pad in all 12 keys, each a seamless loop (the end crossfades into the start, so it holds
- * forever on Central Swell and the Central Pedal). The sound comes from the pad synth here (layers, brightness, movement, width, space) or
+ * forever on Central Swell and Central Deck). The sound comes from the pad synth here (layers, brightness, movement, width, space) or
  * from a sample you bring in (it's pitched to each key). It exports 12 WAVs (C.wav … B.wav), installs as a Central Pads
  * pad and publishes to Make & sell as a Pad. */
 (function () {
@@ -109,7 +109,7 @@
   function files(set) { return all(function (k) { window.CP.busy("Rendering " + KEYS[k] + " (" + (k + 1) + " of 12)…"); }).then(function (keys) { return KEYS.map(function (k) { return { name: (set || "") + k + ".wav", data: new Uint8Array(Z.wav(keys[k], 24)), key: k, buf: keys[k] }; }); }); }
   window.CP.type({
     id: "pad", name: "Pad", blurb: "A pad in all 12 keys, each a seamless loop",
-    long: "Shape a pad with the pad synth (or from a sample) and it renders in all 12 keys, each a seamless loop that holds forever on Central Swell and the Central Pedal. It goes into Central Pads in your apps, or to Make & sell as a Pad.",
+    long: "Shape a pad with the pad synth (or from a sample) and it renders in all 12 keys, each a seamless loop that holds forever on Central Swell and Central Deck. It goes into Central Pads in your apps, or to Make & sell as a Pad.",
     create: function () { bufs = {}; ui.cache = {}; return { source: "synth", character: "warm", synth: {}, seconds: 16, space: 0.5, sample: null, root: 60 }; },
     load: function (project, fs) { bufs = {}; ui.cache = {}; var d = project.data || {}; if (d.sample && fs["audio/" + d.sample + ".wav"]) return Z.decode(S.ctx(), fs["audio/" + d.sample + ".wav"]).then(function (b) { bufs[d.sample] = b; }); return null; },
     mount: mount, unmount: function () { A.stopAudition(); ui.el = null; },

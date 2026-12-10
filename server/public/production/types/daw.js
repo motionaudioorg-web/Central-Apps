@@ -95,12 +95,12 @@
       (tips.length ? '<ul class="cp-tips">' + tips.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : '<p class="muted small">Loudness looks good for streaming and for Central Tracks.</p>') +
       (extra || "") + '<div class="cp-row end"><button class="primary" data-close>Done</button></div>');
   }
-  /** (10.6) Central Pedal: a track pack the pedal reads straight away (Title - Artist - 72bpm - G.zip). */
+  /** (10.6) Central Deck: a track pack the pedal reads straight away (Title - Artist - 72bpm - G.zip). */
   function pedalPack() {
     var d = data(), secs = sections();
     return window.CDawSong.pedalPack({ title: d.title || window.CP.project().name, artist: d.artist || "", roles: d.roles || {}, chart: chartText(d, secs), song: songInfo(), click: d.click !== false }).then(function (pk) {
       return H.exportFiles(pk.name, [{ name: pk.name + ".zip", data: pk.zip }]).then(function (where) {
-        if (where) gradeBox(pk.mix, "Exported for Central Pedal", '<p class="muted small">In the pack: ' + esc(pk.files.map(function (f) { return f.name; }).join(", ")) + '. In Central Pedal Control, press + Song, choose Multitrack and pick this zip. The sections come in from Markers.mid, so the pedal can jump to them.</p>');
+        if (where) gradeBox(pk.mix, "Exported for Central Deck", '<p class="muted small">In the pack: ' + esc(pk.files.map(function (f) { return f.name; }).join(", ")) + '. In Central Pedal Control, press + Song, choose Multitrack and pick this zip. The sections come in from Markers.mid, so the pedal can jump to them.</p>');
         return where;
       });
     });
@@ -181,7 +181,7 @@
     create: function (opts) { return { title: opts.name || "", artist: "", click: true, roles: {}, lyrics: {}, chords: {} }; },
     exports: [["Export the mix (WAV)", mixWav, "The whole song, mixed, 24-bit"], ["Export the mix (MP3)", mixMp3, "256 kbps, for sharing"], ["Export stems (WAV)", stems, "One WAV per track, all the same length"],
       ["Export for Central Tracks", function () { return tracksPackage().then(function (pk) { return H.exportFiles(pk.title + " (Central Tracks)", pk.files.map(function (f) { return { name: f.name, data: f.data }; })).then(function (where) { if (where && window.CDawSong) gradeBox(pk.mix, "Exported for Central Tracks"); return where; }); }); }, "Stems, click, the mix and song.json (sections, lyrics, chords)"]]
-      .concat(window.CDawSong ? [["Export for Central Pedal", pedalPack, "A track pack: the stems by part, click, spoken guide, sections (Markers.mid) and the chart"]] : []),
+      .concat(window.CDawSong ? [["Export for Central Deck", pedalPack, "A track pack: the stems by part, click, spoken guide, sections (Markers.mid) and the chart"]] : []),
     publish: { store: "tracks", build: tracksPackage },
     install: function () { return tracksPackage().then(function (pk) { return { song: pk }; }); },
     tracksPackage: tracksPackage, pedalPack: pedalPack, gradeBox: gradeBox

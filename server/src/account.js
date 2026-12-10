@@ -36,7 +36,7 @@ export function routes(api, { wrap, brake }) {
         await q("INSERT INTO password_resets (token_hash,user_id,expires_at) VALUES ($1,$2,now() + ($3 || ' minutes')::interval)", [hash(token), u.id, String(RESET_MINUTES)]);
         await sendMail(u.email, "Reset your Motion Audio password",
           (u.name ? "Hi " + u.name + ",\n\n" : "Hi,\n\n") + "Set a new password for your Motion Audio account here (the link works once, for an hour):\n" + link +
-            "\n\nThis is the same account you use in Central Pedal, Central Pedal Control, Central Control, Central Usage, Central Services and Central Production.\nIf you didn't ask for this, you can ignore this email. Your password won't change.\n\nMotion Audio\n",
+            "\n\nThis is the same account you use in Central Deck, Central Pedal Control, Central Control, Central Usage, Central Services and Central Production.\nIf you didn't ask for this, you can ignore this email. Your password won't change.\n\nMotion Audio\n",
           '<div style="font:15px/1.5 system-ui,sans-serif;color:#10202e;max-width:520px"><p>' + (u.name ? "Hi " + escHtml(u.name) + "," : "Hi,") + "</p><p>Set a new password for your Motion Audio account (the link works once, for an hour):</p>" +
             '<p><a href="' + escHtml(link) + '" style="display:inline-block;background:#12161C;color:#fff;padding:12px 20px;border-radius:6px;font-weight:600;text-decoration:none">Set a new password</a></p>' +
             "<p style=\"color:#555\">The same account signs in to all the Central apps. Didn't ask for this? Ignore this email - your password stays the same.</p><p>Talk soon,<br>The Motion Audio team</p></div>");

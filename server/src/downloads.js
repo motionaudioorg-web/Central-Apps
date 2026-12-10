@@ -33,7 +33,7 @@ export function steps(a) {
 }
 export const PEDAL_SETUP = [
   "Plug in the power and your outputs. A screen on HDMI 1 is optional.",
-  "On your phone, connect to the Wi-Fi \"Central Pedal Setup\". The setup page opens by itself (or go to http://10.42.0.1).",
+  "On your phone, connect to the Wi-Fi \"Central Deck Setup\". The setup page opens by itself (or go to http://10.42.0.1).",
   "Pick the church Wi-Fi and type its password.",
   "Type a 4-digit code: with Central Control, the main admin's code; otherwise any 4 digits. Central Pedal Control uses the same code to Upload your songs.",
   "Press Upload. The pedal joins the Wi-Fi and is ready.",
@@ -73,8 +73,8 @@ export async function sendDownloadsEmail(userId, orderId) {
   t.push("Hi" + (user.name ? " " + user.name : "") + ",\n\nThanks for your order. Your keys and downloads are below. If you lose this email, they're on the website too, under your account icon → Purchases: " + page + "\n");
   h.push('<div style="font:15px/1.5 system-ui,sans-serif;color:#10202e;max-width:560px"><p>Hi' + (user.name ? " " + escHtml(user.name) : "") + ',</p><p>Thanks for your order. Your keys and downloads are below. If you lose this email, they\'re on the website too, under your account icon → <a href="' + escHtml(page) + '">Purchases</a>.</p>');
   for (const p of d.pedals) {
-    t.push("CENTRAL PEDAL\n" + (p.shipsTo ? "It ships to " + p.shipsTo + "." : "We'll ship it to the address you gave.") + " When it arrives:\n" + d.pedalSetup.map((s, i) => "  " + (i + 1) + ". " + s).join("\n") + "\n");
-    h.push("<h3 style=\"margin:1.2em 0 .3em\">Central Pedal</h3><p>" + (p.shipsTo ? "It ships to <b>" + escHtml(p.shipsTo) + "</b>." : "We'll ship it to the address you gave.") + " When it arrives:</p><ol>" + d.pedalSetup.map((s) => "<li>" + escHtml(s) + "</li>").join("") + "</ol>");
+    t.push("CENTRAL DECK\n" + (p.shipsTo ? "It ships to " + p.shipsTo + "." : "We'll ship it to the address you gave.") + " When it arrives:\n" + d.pedalSetup.map((s, i) => "  " + (i + 1) + ". " + s).join("\n") + "\n");
+    h.push("<h3 style=\"margin:1.2em 0 .3em\">Central Deck</h3><p>" + (p.shipsTo ? "It ships to <b>" + escHtml(p.shipsTo) + "</b>." : "We'll ship it to the address you gave.") + " When it arrives:</p><ol>" + d.pedalSetup.map((s) => "<li>" + escHtml(s) + "</li>").join("") + "</ol>");
   }
   for (const a of d.apps) {
     const keys = a.keys.map((k) => k.key);

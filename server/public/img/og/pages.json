@@ -7,7 +7,7 @@
  },
  {
   "id": "app-pedal",
-  "title": "Central Pedal: the pedal at the worship leader's feet",
+  "title": "Central Deck: the pedal at the worship leader's feet",
   "kicker": "A floor unit that plays your multitracks and pads, shows the band the lyrics and the chart, and runs your guitar or keys rig and a looper. It has a 7-inch ",
   "shot": "pedal-render-hero"
  },
@@ -98,7 +98,7 @@
  {
   "id": "projects",
   "title": "Projects: what's out now and what's coming",
-  "kicker": "Every Motion Audio project in one place: the Central apps, out now, and the Central Pedal, the Central I/O boxes and Central Wave, with when each one is coming.",
+  "kicker": "Every Motion Audio project in one place: the Central apps, out now, and the Central Deck, the Central I/O boxes and Central Wave, with when each one is coming.",
   "shot": "pedal-render-hero"
  },
  {

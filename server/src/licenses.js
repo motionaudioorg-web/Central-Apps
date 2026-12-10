@@ -1,5 +1,5 @@
 // License keys, church accounts and Teams.
-// A key is 16 characters: its kind (P = Central Pedal / Central Pedal Control, A = Central Control for admins,
+// A key is 16 characters: its kind (P = Central Deck / Central Pedal Control, A = Central Control for admins,
 // U = Central Usage for users) and 15 random letters and digits (no 0/O, 1/I/L look-alikes), shown in fours:
 // P7K3-9QXM-2HDA-VW8F. The app activates it with its device id and checks it again every 30 days; Release (in the
 // app's settings, or on the website) frees a device. Devices per key: an A key one; a U key or a Pedal Control P key
@@ -18,7 +18,7 @@ import { tracksUnlimitedFor, takeBackAll } from "./plans.js";
 
 const ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";   // 31 signs: no I, L, O, 0, 1
 const APP_KIND = { pedal: "P", "pedal-control": "P", control: "A", usage: "U" };
-const APP_NAME = { pedal: "Central Pedal", "pedal-control": "Central Pedal Control", control: "Central Control", usage: "Central Usage" };
+const APP_NAME = { pedal: "Central Deck", "pedal-control": "Central Pedal Control", control: "Central Control", usage: "Central Usage" };
 const SECTION = { admin: { kind: "A", app: "Central Control", role: "admin", anchor: "control" }, user: { kind: "U", app: "Central Usage", role: "user", anchor: "usage" },
   pedal: { kind: "P", app: "Central Pedal Control", role: "user", anchor: "pedal-control" } };
 // (10.0) the downloads are on our own website (getfile.js), never a GitHub page

@@ -38,16 +38,16 @@ import * as store from "./storage.js";
 function bad(msg, status = 400) { const e = new Error(msg); e.status = status; return e; }
 
 export const KINDS = {
-  pedal: { letter: "P", name: "Central Pedal" },
+  pedal: { letter: "P", name: "Central Deck" },
   control: { letter: "C", name: "Control box" },
   input: { letter: "I", name: "Input box" },
   output: { letter: "O", name: "Output box" },
 };
-export const USES = { pedal: "Pad pedal outputs", inears: "In-ears", wave: "Central Waves" };
+export const USES = { pedal: "Central Deck outputs", inears: "In-ears", wave: "Central Waves" };
 // the slots the app burns from, and the file names that fill them on GitHub (newest release first)
 export const SLOTS = [
-  { id: "pedal", kind: "pedal", name: "Central Pedal", match: /^central-pedal[-_](?!control|rp2040)[\w.+-]*\.zip$/i },
-  { id: "control-pedal", kind: "control", use: "pedal", name: "Control box: pad pedal outputs", match: /^central-(?:io|control-box)[-_](?:pedal|outputs?)[-_][\w.+-]*\.zip$/i },
+  { id: "pedal", kind: "pedal", name: "Central Deck", match: /^central-pedal[-_](?!control|rp2040)[\w.+-]*\.zip$/i },
+  { id: "control-pedal", kind: "control", use: "pedal", name: "Control box: Central Deck outputs", match: /^central-(?:io|control-box)[-_](?:pedal|outputs?)[-_][\w.+-]*\.zip$/i },
   { id: "control-inears", kind: "control", use: "inears", name: "Control box: in-ears", match: /^central-(?:io|control-box)[-_]in-?ears[-_][\w.+-]*\.zip$/i },
   { id: "control-wave", kind: "control", use: "wave", name: "Control box: Central Waves", match: /^central-(?:io|control-box)[-_]waves?[-_][\w.+-]*\.zip$/i },
   { id: "input", kind: "input", name: "Input box", match: /^central-input(?:[-_]?(?:box|8))?[-_][\w.+-]*\.zip$/i },

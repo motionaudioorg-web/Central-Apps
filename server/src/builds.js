@@ -1,4 +1,4 @@
-// Pedal builds (rev E): the Central Pedal's software, its SD card images and the two boards' firmware, kept private in the
+// Pedal builds (rev E): the Central Deck's software, its SD card images and the two boards' firmware, kept private in the
 // file storage (Cloudflare R2) under builds/. The software is closed: only the website's owner (and anyone added in
 // BUILDS_EMAILS) can see this, after the sign-in code. Nothing here is linked from a public page and every link is signed
 // and lasts an hour.
@@ -15,11 +15,11 @@ import { resolveApp } from "./getfile.js";
 
 function bad(msg, status = 400) { const e = new Error(msg); e.status = status; return e; }
 export const KINDS = [
-  { id: "pedal", name: "Central Pedal software", hint: "The pedal's app for the CM5: a .deb or .tar.zst" },
+  { id: "pedal", name: "Central Deck software", hint: "The pedal's app for the CM5: a .deb or .tar.zst" },
   { id: "image", name: "SD card image", hint: "The whole pedal system, ready to flash: .img.xz" },
   { id: "audio-fw", name: "Audio board firmware", hint: "The RP2040 on the main board: .uf2" },
   { id: "controls-fw", name: "Controls board firmware", hint: "The RP2040 on the footswitch board: .uf2" },
-  { id: "io-pedal", name: "Control Box: Central I/O for Central Pedal", hint: "central-io-pedal_<version>_arm64.deb (tools/build-io-arm64.sh)" },
+  { id: "io-pedal", name: "Control Box: Central I/O for Central Deck", hint: "central-io-pedal_<version>_arm64.deb (tools/build-io-arm64.sh)" },
   { id: "io-inears", name: "Control Box: Central I/O In-Ears", hint: "central-io-inears_<version>_arm64.deb" },
   { id: "io-wave", name: "Control Box: Central Wave", hint: "central-io-wave_<version>_arm64.deb" },
   { id: "other", name: "Other files", hint: "Source archives, notes, anything else for the pedal" },

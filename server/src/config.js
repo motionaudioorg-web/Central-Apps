@@ -48,7 +48,7 @@ export const config = {
 };
 
 // Prices (cents), tax included. Change them on the website's price page (staff), or here for the defaults.
-// keys: the license keys each one comes with - P (Central Pedal and Central Pedal Control), A (Central Control: the main
+// keys: the license keys each one comes with - P (Central Deck and Central Pedal Control), A (Central Control: the main
 // admin and admins), U (Central Usage: users). A church has up to 2 main admins: both use A keys (an admin is made a main
 // admin on the church's page). slots: Central Services slots - one person on the church's teams each; when someone is
 // taken off the teams, their slot is free for someone else. addonFor: only with that pack (one for each).
@@ -63,7 +63,7 @@ export const PRODUCTS = {
   "services-slot": { name: "Central Services slot", cents: 500, keys: {}, slots: 1 },
   "pedal-control": { name: "Central Pedal Control", cents: 5000, keys: { P: 1 } },
   // soon: shown instead of the buy button, and the cart refuses it, until it ships (set here, not on the price page)
-  pedal: { name: "Central Pedal (built, software installed)", cents: 65000, ships: true, hardware: true, keys: { P: 1 }, soon: "Coming mid 2027" },
+  pedal: { name: "Central Deck (built, software installed)", cents: 65000, ships: true, hardware: true, keys: { P: 1 }, soon: "Coming mid 2027" },
   // Central Swell (was the Central Pad Pedal): the pads-only pedal, built with its software on it (it needs no key)
   "pad-pedal": { name: "Central Swell (built, software installed)", cents: 25000, ships: true, hardware: true, keys: {}, soon: "Coming mid 2027" },
 };
@@ -80,7 +80,7 @@ export const DISCOUNTS = {
 };
 // renewing a Central Control (A) or Central Usage (U) key: ten more full releases of updates
 export const RENEWAL = { name: "Update renewal (one key, ten more releases)", cents: 2000 };
-export const KEY_KINDS = { P: "Central Pedal / Central Pedal Control", A: "Central Control (main admin or admin)", U: "Central Usage (user)" };
+export const KEY_KINDS = { P: "Central Deck / Central Pedal Control", A: "Central Control (main admin or admin)", U: "Central Usage (user)" };
 export const LICENSE_RECHECK_DAYS = 30;
 // default keys, one per kind, for now (staff switch them off on the staff page: see defaultkeys.js)
 export const DEFAULT_KEYS = { P: "PDEF-AULT-KEY0-2026", A: "ADEF-AULT-KEY0-2026", U: "UDEF-AULT-KEY0-2026", S: "SDEF-AULT-KEY0-2026" };
@@ -104,11 +104,11 @@ export const SUBSCRIPTION = { name: "Central Tracks Unlimited", cents: 7700, int
 // price page.
 export const PLANS = {
   keys: { name: "Central Keys", cents: 7000, what: "Pianos and synths, plus Central Pads" },
-  plugins: { name: "Central Plugins", cents: 14000, what: "EQ, compressors, reverb, delay and more on tracks, pads, channels and the instrument, in Central Control, Central Usage and Central Pedal, plus Central Pads" },
+  plugins: { name: "Central Plugins", cents: 14000, what: "EQ, compressors, reverb, delay and more on tracks, pads, channels and the instrument, in Central Control, Central Usage and Central Deck, plus Central Pads" },
   instrument: { name: "Central Instrument", cents: 10000, what: "Instrument sounds other than keys: bass and guitar sounds, and what the play-anything input turns your instrument into, plus Central Pads" },
   pedals: { name: "Central Pedals", cents: 7000, what: "Guitar pedals for anything with a 1/4\" or 1/8\" input: electric, bass, acoustic, keys, cello, plus Central Pads" },
   pads: { name: "Central Pads", cents: 4000, what: "Pads in every key for both pedals: warm, air, choir, shimmer, strings and more" },
-  utility: { name: "Central Utility", cents: 5000, what: "More metronome clicks, lighting looks, slide templates, lyric backgrounds and graphics (lower thirds, countdowns, stage overlays) in Central Control, Central Usage and the Central Pedal" },
+  utility: { name: "Central Utility", cents: 5000, what: "More metronome clicks, lighting looks, slide templates, lyric backgrounds and graphics (lower thirds, countdowns, stage overlays) in Central Control, Central Usage and the Central Deck" },
 };
 export const PLAN_IDS = ["keys", "plugins", "instrument", "pedals", "pads", "utility"];
 // (10.2) the sound plans: each one comes with Central Pads. Central Utility doesn't (it isn't a sound plan).
@@ -128,7 +128,7 @@ export const PLANS_98 = { all: 24000, bundles: { 4: 70000, 8: 138000, 12: 186000
 export const PLANS_95 = { keys: 5000, plugins: 12000, instrument: 8000, pedals: 5000, all: 22000, bundles: { 4: 68000, 8: 136000, 12: 184000, 16: 257000, 20: 290000 } };
 export const PLAN_INTERVAL = "year";
 // a package key works on this many devices at a time, all with the same account (email), each a different app:
-// any 3 of Central Pedal, Central Pedal Control, Central Control and Central Usage (never 2 pedals or 2 Usages)
+// any 3 of Central Deck, Central Pedal Control, Central Control and Central Usage (never 2 pedals or 2 Usages)
 export const PACKAGE_DEVICES = 3;
 export const STAR_PRICE_CENTS = { 1: 500, 2: 1000, 3: 1500, 4: 2000, 5: 3000 };
 // Central Tracks kinds: recordings (Pad, Multitrack, Prime) and, since 9.5, things the apps install: a Sound (an .sf2,

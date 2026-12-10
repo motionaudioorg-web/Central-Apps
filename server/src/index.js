@@ -1,5 +1,5 @@
 // Motion Audio server: serves the website (public/) and the Central Tracks API used by the website and by
-// Central Pedal / Central Pedal Control (docs/CENTRAL-TRACKS-API.md in the apps repo).
+// Central Deck / Central Pedal Control (docs/CENTRAL-TRACKS-API.md in the apps repo).
 import express from "express";
 import fs from "node:fs";
 import path from "node:path";

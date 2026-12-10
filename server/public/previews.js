@@ -1,4 +1,4 @@
-/* Central Pedal / Central Pedal Control / Central Control / Central Usage - Listen before you download (10.2).
+/* Central Deck / Central Pedal Control / Central Control / Central Usage - Listen before you download (10.2).
  * Every pad, loop, instrument preset, keys preset and impulse response in the sound libraries has a 30-second preview
  * (tools/make-previews.py makes them when the libraries are built; the library list - the website's /v1/libraries or the
  * published libraries-index.json - says where each one is). This file is the play / stop button for them:

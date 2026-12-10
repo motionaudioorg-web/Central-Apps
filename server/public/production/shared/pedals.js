@@ -1,4 +1,4 @@
-/* Central Pedal - the pedal catalogue: 100+ stompboxes, amps, cabs and studio
+/* Central Deck - the pedal catalogue: 100+ stompboxes, amps, cabs and studio
  * effects, each one a real free LV2 / LADSPA plugin that runs natively on the Pi
  * (Guitarix, Calf, LSP, x42, Zam, Dragonfly, mda, swh, TAP, CAPS, Invada...).
  * `knobs` map a friendly label to the plugin's control symbol; ranges and
@@ -399,7 +399,7 @@
     ["ma-peq", "Parametric EQ", "eq", MAP + "ma_peq", { "Low cut": "lowcut", Low: "low", "Mid freq": "midfreq", Mid: "mid", "Mid width": "q", High: "high", Level: "level" }, own("ma_peq", "#2d8f8b")],
     ["ma-mute", "Tuner Mute", "util", MAP + "ma_mute", { Mute: "mute" }, own("ma_mute", "#202020")],
   ];
-  // ---- the plans (yearly, per person): which plan unlocks each pedal. "free" ones come with every Central Pedal and app.
+  // ---- the plans (yearly, per person): which plan unlocks each pedal. "free" ones come with every Central Deck and app.
   // (9.8) every plan includes Central Pads ($40 a year on its own)
   var PLANS = {
     keys: { name: "Central Keys", price: "$70 a year", what: "pianos, electric pianos, organs, synths and pads, with Central Pads" },

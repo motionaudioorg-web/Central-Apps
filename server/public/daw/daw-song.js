@@ -7,7 +7,7 @@
  *                    stretched from its original (drums keep their pitch), everything stays on its beat.
  *   click and guide  CDawSong.clickBuffer(end) / guideBuffer(end) -> AudioBuffer (the guide: Motion Audio's spoken cues,
  *                    "Chorus" a bar before each section); makeClickAndGuide() puts them on their own tracks.
- *   Central Pedal    CDawSong.markersMidi() -> Uint8Array (the sections + tempo as MIDI markers, what the pedal reads);
+ *   Central Deck    CDawSong.markersMidi() -> Uint8Array (the sections + tempo as MIDI markers, what the pedal reads);
  *                    pedalPack({ title, artist, roles, chart, song }) -> { name, zip, files, mix, grade }
  *   loudness         CDawSong.loudness(audioBuffer) -> { integrated, shortMax, momentaryMax, truePeak, range } (EBU R128 /
  *                    ITU-R BS.1770-4); grade(audioBuffer) -> { stars, checks } - the Motion Audio website's Central Tracks
@@ -285,7 +285,7 @@
     return { stars: stars, price: [0, 5, 10, 15, 20, 30][stars], checks: checks };
   }
 
-  // ------------------------------------------------------------- the track pack for Central Pedal (and Central Tracks)
+  // ------------------------------------------------------------- the track pack for Central Deck (and Central Tracks)
   var ROLE_NAMES = { music: "Music", drums: "Drums", bass: "Bass", keys: "Keys", guitar: "Guitar", vocals: "Vocals" };
   function guessRole(t) { var n = (t.name || "").toLowerCase(); if (t.kind === "drums" || /drum|kit|perc/.test(n)) return "drums"; if (/bass/.test(n)) return "bass"; if (/guide|cue/.test(n)) return "guide"; if (/click|metronome/.test(n)) return "click"; if (/vox|vocal|sing/.test(n)) return "vocals"; if (/guitar|gtr/.test(n)) return "guitar"; if (/key|piano|pad|organ|synth/.test(n)) return "keys"; return "music"; }
   function addInto(dst, src, offset) {

@@ -150,7 +150,7 @@ def buy_button(a, cls="btn brass"):
 def launch_form(where, text=None):
     """(the email list) "Get updates by email": Kickstarter news and updates (server/src/launchlist.js; app.js sends it)"""
     fid = "ll-" + where
-    text = E(text) if text else "Leave your email and I&#x27;ll let you know when Central Pedal goes on Kickstarter, plus what&#x27;s new at Motion Audio. You can leave the list anytime."
+    text = E(text) if text else "Leave your email and I&#x27;ll let you know when Central Deck goes on Kickstarter, plus what&#x27;s new at Motion Audio. You can leave the list anytime."
     return (f'<form class="launch-list" data-launch-list="{E(where)}" novalidate>'
             f'<label class="ll-title" for="{fid}">Get updates by email</label>'
             f'<p class="ll-text">{text}</p>'
@@ -177,7 +177,7 @@ def app_page(a):
     renders = "".join(f'<figure>{shot_img(s)}<figcaption>{E(SHOTS[s]["caption"])}</figcaption></figure>' for s in a.get("renders", []) if s in SHOTS)
     renders_html = (f'<section class="pg band" id="renders"><div class="wrap"><div class="pg-head"><h2>The pedal from every side</h2><p>{E(a.get("render_note", ""))}</p></div><div class="render-grid">{renders}</div></div></section>') if renders else ""
     def screen_fig(s):
-        t = SHOTS[s]["alt"].split(": ", 1)[0].replace("Central Pedal, ", "")
+        t = SHOTS[s]["alt"].split(": ", 1)[0].replace("Central Deck, ", "")
         return f'<figure class="{"five" if "-5-" in s else ""}">{shot_img(s)}<figcaption><b>{E(t)}</b> {E(SHOTS[s]["caption"])}</figcaption></figure>'
     sg = a.get("screen_groups", [])
     screens_html = (f'''<section class="pg" id="screens"><div class="wrap"><div class="pg-head"><h2>Every screen</h2><p>All of it, straight from the software. The 5-inch pages are the bigger, no-touch versions the pedal shows on its second screen.</p></div>
@@ -257,8 +257,8 @@ def apps_hub():
   <div class="pg-head"><h2>Which apps does a church need?</h2><p>Most churches start with a church pack. It has Central Control for the desk, Central Usage for the musicians, a Central Pedal Control key and Central Services slots. If you want pads and tracks at your feet, add the pedal.</p></div>
   <div class="cmp-wrap" tabindex="0" role="region" aria-label="The apps compared"><table class="cmp"><thead><tr><th scope="col">What it does</th>{head}</tr></thead><tbody>{rows}</tbody></table></div>
   <div class="need" style="margin-top:1.5rem">
-    <div><h3>A small team</h3><p class="muted">A worship leader, a few musicians and someone at the desk.</p><ul><li>The Lite church pack</li><li>A Central Pedal for pads and tracks</li><li>Central Keys or Central Pads</li></ul><a class="btn ghost small" href="/pricing/#packsTop">See Lite</a></div>
-    <div><h3>A full band and production</h3><p class="muted">A full band and singers, with lights, cameras and a stream to run.</p><ul><li>The Regular church pack</li><li>A Central Pedal</li><li>A church bundle of sound plans with Central Utility</li></ul><a class="btn ghost small" href="/pricing/#packsTop">See Regular</a></div>
+    <div><h3>A small team</h3><p class="muted">A worship leader, a few musicians and someone at the desk.</p><ul><li>The Lite church pack</li><li>A Central Deck for pads and tracks</li><li>Central Keys or Central Pads</li></ul><a class="btn ghost small" href="/pricing/#packsTop">See Lite</a></div>
+    <div><h3>A full band and production</h3><p class="muted">A full band and singers, with lights, cameras and a stream to run.</p><ul><li>The Regular church pack</li><li>A Central Deck</li><li>A church bundle of sound plans with Central Utility</li></ul><a class="btn ghost small" href="/pricing/#packsTop">See Regular</a></div>
     <div><h3>More than one service</h3><p class="muted">Several teams and services, or a production company working for more than one church.</p><ul><li>The Plus or Ultra church pack</li><li>A pedal for each stage</li><li>Central Tracks Unlimited</li></ul><a class="btn ghost small" href="/pricing/#packsTop">See Plus and Ultra</a></div>
   </div>
 </div></section>
@@ -410,7 +410,7 @@ def projects():
             f'  <div style="margin-top:1.4rem;max-width:560px">{launch_form("projects")}</div>\n</div></section>')
     OG_SHOT["projects"] = "pedal-render-hero"
     page("projects/index.html", "projects", "Projects: what's out now and what's coming | Motion Audio",
-         "Every Motion Audio project in one place: the Central apps, out now, and the Central Pedal, the Central I/O boxes and Central Wave, with when each one is coming.", body)
+         "Every Motion Audio project in one place: the Central apps, out now, and the Central Deck, the Central I/O boxes and Central Wave, with when each one is coming.", body)
 
 
 def pad_pedal():
@@ -570,12 +570,12 @@ STORE = '''<section id="store" class="pg" data-section="store"><div class="wrap"
     <div><dt>Slots</dt><dd><b data-edit="keys.s.title">Central Services slots</b></dd><dd data-edit="keys.s.body">One per person on your teams, with no key to type. Take someone off a team and their slot is free for someone else.</dd></div>
   </dl>
   </details>
-  <div class="packs-head" id="plans" data-section="plans"><div><h3 style="font-size:1.5rem" data-edit="plans.title">Sound plans</h3><p style="margin-top:.35rem" data-edit="plans.lede">Better pianos, synths, instruments, plugins, pedals and pads for the apps, a year at a time. Every plan comes with Central Pads. You get a package key by email and paste it into any app under Settings &rarr; Packages &rarr; Add a package. One key works on three of your devices if each is a different app, say Central Usage, Central Control and your Central Pedal. The starter sounds stay free either way.</p></div></div>
+  <div class="packs-head" id="plans" data-section="plans"><div><h3 style="font-size:1.5rem" data-edit="plans.title">Sound plans</h3><p style="margin-top:.35rem" data-edit="plans.lede">Better pianos, synths, instruments, plugins, pedals and pads for the apps, a year at a time. Every plan comes with Central Pads. You get a package key by email and paste it into any app under Settings &rarr; Packages &rarr; Add a package. One key works on three of your devices if each is a different app, say Central Usage, Central Control and your Central Deck. The starter sounds stay free either way.</p></div></div>
   <div class="packs" id="planCards"></div>
   <div id="planAll"></div>
   <div class="bundles-head" id="bundlesTop"><h4 data-edit="bundles.title">Every plan for your whole team</h4><p data-edit="bundles.lede">Each person gets a package key with every plan, Central Pads included, for a year. Hand them out on the Teams page. If someone leaves, take their key back and give it to someone else.</p></div>
   <div class="bundles" id="planBundles"></div>
-  <div class="store-sub" id="pedalTop"><h3 data-edit="pedal.title">The pedals</h3><p class="muted" data-edit="pedal.lede">The Central Pedal does it all: pads, multitracks, click, lyrics and your instrument rig. Central Swell just plays pads. We build and test each one before it ships, and neither needs a key.</p></div>
+  <div class="store-sub" id="pedalTop"><h3 data-edit="pedal.title">The pedals</h3><p class="muted" data-edit="pedal.lede">The Central Deck does it all: pads, multitracks, click, lyrics and your instrument rig. Central Swell just plays pads. We build and test each one before it ships, and neither needs a key.</p></div>
   <div id="pedalBuy"></div>
   <div class="store-sub" id="rackTop"><h3 data-edit="rack.title">Apps one at a time</h3><p class="muted" data-edit="rack.lede">For a church that already has a pack, or a team of one.</p></div>
   <div class="pricelist" id="rack"></div>
@@ -646,7 +646,7 @@ def help_center():
   </div>
 </div></section>'''
     OG_SHOT["help"] = "cc-devices"
-    page("help/index.html", "help", "Help Center: guides, questions and support | Motion Audio", "Setup guides for the Central Pedal and the apps, answers to common questions, and how to reach support.", body, scripts=["/help.js"],
+    page("help/index.html", "help", "Help Center: guides, questions and support | Motion Audio", "Setup guides for the Central Deck and the apps, answers to common questions, and how to reach support.", body, scripts=["/help.js"],
          jsonld={"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": qq, "acceptedAnswer": {"@type": "Answer", "text": a}} for _, items in C.HELP_FAQ for qq, a in items]})
     page("help/article.html", "help-article", "Help Center | Motion Audio", "A step-by-step guide from the Motion Audio Help Center.", '''<section class="page-hero on-stage"><div class="wrap"><div class="crumbs"><a href="/help/">Help</a><span aria-hidden="true">/</span><span id="artCat">Guide</span></div><h1 id="artTitle">Loading…</h1><p class="lede" id="artSum"></p></div></section>
 <section class="pg"><div class="wrap"><article class="article" id="artBody"></article><div class="helpful" id="artHelp" hidden><b>Was this helpful?</b><button class="btn small ghost" type="button" data-helpful="1">Yes</button><button class="btn small ghost" type="button" data-helpful="0">No</button><span class="muted" id="artThanks"></span></div>

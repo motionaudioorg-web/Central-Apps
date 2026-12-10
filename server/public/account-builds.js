@@ -38,7 +38,7 @@
         <table class="ktable bld-table"><tr><th>Version</th><th>Size</th><th>Uploaded</th><th>SHA-256</th><th></th></tr>${list.map(row).join("")}</table></div>`;
     }).join("");
     el.innerHTML = `<h3>Pedal builds <span class="chip plan">Private</span></h3>
-      <p class="muted" style="margin:0;font-size:.9rem">The Central Pedal's software, SD card images and firmware. Only you can see these: they're kept in ${esc(d.storage)}, not on GitHub, and a download link works for an hour. One upload can be up to ${(d.maxBytes / 1e9).toFixed(1)} GB, so compress an image with xz first.</p>
+      <p class="muted" style="margin:0;font-size:.9rem">The Central Deck's software, SD card images and firmware. Only you can see these: they're kept in ${esc(d.storage)}, not on GitHub, and a download link works for an hour. One upload can be up to ${(d.maxBytes / 1e9).toFixed(1)} GB, so compress an image with xz first.</p>
       <form class="bld-up" id="bldForm" novalidate>
         <label>What it is<select id="bldKind">${kinds.map((k) => `<option value="${esc(k.id)}">${esc(k.name)}</option>`).join("")}</select></label>
         <label>Version<input id="bldVer" placeholder="1.0.0" autocomplete="off" spellcheck="false"></label>

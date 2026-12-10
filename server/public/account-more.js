@@ -16,7 +16,7 @@
     try { [d, pk] = await Promise.all([api("GET", "/downloads"), api("GET", "/packages/mine").catch(() => ({ packages: [] }))]); }
     catch (e) { el.innerHTML = "<h3>My products</h3><div class=\"err\">" + esc(e.message) + "</div>"; return; }
     const u = user(), parts = [];
-    for (const p of d.pedals || []) parts.push(`<div class="prod"><div class="prod-head"><img src="/brand/central-pedal.svg" alt=""><b>Central Pedal</b><span class="muted">ordered ${esc(date(p.ordered))}${p.held ? " · being checked before it ships" : p.shipsTo ? " · ships to " + esc(p.shipsTo) : ""}</span>
+    for (const p of d.pedals || []) parts.push(`<div class="prod"><div class="prod-head"><img src="/brand/central-pedal.svg" alt=""><b>Central Deck</b><span class="muted">ordered ${esc(date(p.ordered))}${p.held ? " · being checked before it ships" : p.shipsTo ? " · ships to " + esc(p.shipsTo) : ""}</span>
       <span class="acts"><a class="btn small ghost" href="/apps/pedal/">About it</a><button class="btn small ghost" type="button" data-add="pedal">Buy another</button></span></div>
       <p class="muted" style="margin:0;font-size:.9rem">No key: its software is on it and updates itself. <a href="/help/article.html?a=set-up-the-central-pedal">Set it up</a>.</p></div>`);
     for (const a of d.apps || []) {
@@ -108,7 +108,7 @@
       <p style="margin:.2rem 0 .6rem"><b>${r.confirmed}</b> on the list · ${r.waiting} haven't confirmed yet · ${r.left} left</p>
       <div style="display:flex;gap:.4rem;flex-wrap:wrap">${set(r.email, "Website email on", "Website email off (RESEND_API_KEY, MAIL_FROM)")}${set(r.resend, "Adding them to Resend", "Not adding to Resend (RESEND_SEGMENT_ID)")}${set(r.address, "Mailing address set", "No MAILING_ADDRESS")}</div>
       ${r.not_in_resend && r.resend ? `<p style="margin:.7rem 0 0">${r.not_in_resend} confirmed but not in Resend yet. <button class="btn small ghost" type="button" data-llsync>Add them to Resend</button></p>` : ""}
-      <p class="muted" style="margin:.7rem 0 0;font-size:.88rem">The form is on the <a href="/apps/pedal/#launch-list">Central Pedal page</a>. Send the list emails from Resend → Broadcasts to the launch segment.</p>`;
+      <p class="muted" style="margin:.7rem 0 0;font-size:.88rem">The form is on the <a href="/apps/pedal/#launch-list">Central Deck page</a>. Send the list emails from Resend → Broadcasts to the launch segment.</p>`;
   }
   document.addEventListener("click", async (e) => { const b = e.target.closest("#launchListCard [data-llsync]"); if (!b) return; b.disabled = true; try { const r = await api("POST", "/admin/launch-list/sync", {}); toast("Added " + r.added + " of " + r.tried + (r.errors.length ? ". " + r.errors[0] : ".")); launchList($("#launchListCard")); } catch (x) { toast(x.message); b.disabled = false; } });
 

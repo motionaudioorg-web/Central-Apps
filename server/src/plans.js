@@ -6,7 +6,7 @@
 //    give them to people on the Teams page (each gets theirs by email) and take them back: the key taken back stops
 //    working and a new one takes its place, ready for someone else.
 //  - A free trial (TRIALRUN, 7FREE) gives trial package keys with all four plans until the trial ends.
-// On any device (Central Pedal, Central Pedal Control, Central Control, Central Usage): Settings → Packages → Add a
+// On any device (Central Deck, Central Pedal Control, Central Control, Central Usage): Settings → Packages → Add a
 // package, paste the key. It works on PACKAGE_DEVICES devices at a time, all the holder's, each a different app (one
 // Central Usage + one Central Control + one pedal, say - never two pedals). (9.8) Central Pads comes with every plan. The apps use /v1/package/activate, /check and
 // /release (below); they check again every few days.
@@ -27,10 +27,10 @@ export const canon = (k) => String(k || "").toUpperCase().replace(/[^A-Z0-9]/g, 
 export const pretty = (k) => { const c = canon(k); return c.length === 16 ? c.match(/.{4}/g).join("-") : String(k); };
 function newPackageKey() { let s = "S"; for (let i = 0; i < 15; i++) s += ABC[crypto.randomInt(ABC.length)]; return s; }
 const day = (d) => new Date(d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: config.timeZone || "America/Chicago" });
-const APPS = { pedal: "Central Pedal", "pedal-control": "Central Pedal Control", control: "Central Control", usage: "Central Usage", production: "Central Production" };   // (10.2: Central Production counts as an app of its own)
+const APPS = { pedal: "Central Deck", "pedal-control": "Central Pedal Control", control: "Central Control", usage: "Central Usage", production: "Central Production" };   // (10.2: Central Production counts as an app of its own)
 const MAIN_PLANS = PLAN_IDS.filter((id) => id !== PADS_PLAN);
 const planNames = (plans0) => { const plans = withPads(plans0); return MAIN_PLANS.every((id) => plans.includes(id)) ? "all the plans" : PLAN_IDS.filter((id) => plans.includes(id)).map((id) => PLANS[id].name).join(" and "); };
-export const devicesRule = () => PACKAGE_DEVICES + " of your devices at a time, each a different app (for example Central Usage, Central Control and a Central Pedal)";
+export const devicesRule = () => PACKAGE_DEVICES + " of your devices at a time, each a different app (for example Central Usage, Central Control and a Central Deck)";
 
 // a subscription counts while Stripe says it's on and it's paid through a date still ahead. A renewal that didn't go
 // through (past_due) keeps it 14 more days while Stripe tries the card again.
@@ -75,7 +75,7 @@ export async function sendPackage(key, how) {
   const lead = how === "bought" ? "Thanks for getting " + what + ". Here's your package key."
     : k.trial ? (k.church || "Your church") + "'s free trial includes " + what + " until " + day(k.ends) + ". Here's your package key."
     : (k.church || "Your church") + " gave you " + what + ". Here's your package key.";
-  const steps = "To use it, open Settings → Packages → Add a package and paste it in. That works in Central Pedal, Central Pedal Control, Central Control and Central Usage, on " + devicesRule() + ".";
+  const steps = "To use it, open Settings → Packages → Add a package and paste it in. That works in Central Deck, Central Pedal Control, Central Control and Central Usage, on " + devicesRule() + ".";
   const text = "Hi" + (name ? " " + name : "") + ",\n\n" + lead + "\n\n    " + pretty(k.key) + "\n\n" + steps + "\n\n" + (k.trial ? "" : "It's yours until " + day(k.ends) + (k.sub_kind === "person" && !k.cancel_at_period_end ? ", and it renews by itself every year" : "") + ". ") + "It's always under your account icon → Purchases on the website, with the plan's sound library to download: " + link + "\n\nTalk soon,\nThe Motion Audio team\n";
   const html = '<div style="font:15px/1.5 system-ui,sans-serif;color:#10202e;max-width:520px"><p>Hi' + (name ? " " + escHtml(name) : "") + ",</p><p>" + escHtml(lead) + "</p>" +
     '<p><code style="font:600 20px ui-monospace,monospace;letter-spacing:.05em">' + escHtml(pretty(k.key)) + "</code></p><p>" + escHtml(steps) + "</p>" +
@@ -144,7 +144,7 @@ export async function tracksUnlimitedFor(l) {
 }
 
 // the email of the person a device's own license key (P, A or U) belongs to - null for a default key, a church's spare key
-// or no key (the Central Pedal needs none)
+// or no key (the Central Deck needs none)
 async function licenseOwner(key) {
   const c = canon(key); if (c.length !== 16 || defaultKind(key)) return null;
   const l = await one("SELECT * FROM licenses WHERE key=$1 OR regexp_replace(upper(key),'[^A-Z0-9]','','g')=$1 LIMIT 1", [c]);

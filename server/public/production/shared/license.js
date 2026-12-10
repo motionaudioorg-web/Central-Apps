@@ -1,12 +1,12 @@
-/* Central Pedal / Central Pedal Control / Central Control / Central Usage - the license key and the first-open setup.
- * When an app first opens: 1. the internet (Wi-Fi on the Central Pedal), 2. the production's name, 3. the license key
- * (P = Central Pedal and Central Pedal Control, A = Central Control for admins, U = Central Usage for users), 4. the
+/* Central Deck / Central Pedal Control / Central Control / Central Usage - the license key and the first-open setup.
+ * When an app first opens: 1. the internet (Wi-Fi on the Central Deck), 2. the production's name, 3. the license key
+ * (P = Central Deck and Central Pedal Control, A = Central Control for admins, U = Central Usage for users), 4. the
  * account (admins can all share one account; each user has their own). The key works on one device at a time: it is
  * checked on the Motion Audio website when it is entered (so it can't be used on another device too), again whenever
  * the app opens online, and at least every 30 days (it keeps working 30 days without internet).
  * Settings → License → Release key frees it for another device (the website can release it too, for a lost device).
  * The same file runs in both apps (Central Control / Usage get a copy in app/shared/ - prepare-shared.sh).
- * Keys are needed when REQUIRED is true (Central Pedal Control P, Central Control A, Central Usage U; the Central Pedal itself and the
+ * Keys are needed when REQUIRED is true (Central Pedal Control P, Central Control A, Central Usage U; the Central Deck itself and the
  * player window never need one). With no SERVER yet (the website isn't open) the setup is just the production's name and the key,
  * and only the default keys work (PDEF-AULT-KEY0-2026 and its A / U twins; SDEF-AULT-KEY0-2026 for packages): any number of
  * devices, no end, updates always. Once SERVER is set every key, the default ones too, is checked on the website (staff can turn
@@ -20,13 +20,13 @@
   if (o.required != null) REQUIRED = o.required;
   var LS = "cc-license", DEV = "cc-device-id";
   var KIND_OF = { pedal: "P", "pedal-control": "P", control: "A", usage: "U" };
-  var NAME_OF = { pedal: "Central Pedal", "pedal-control": "Central Pedal Control", control: "Central Control", usage: "Central Usage" };
-  var KIND_NAME = { P: "P key (Central Pedal / Central Pedal Control)", A: "A key (Central Control - admins)", U: "U key (Central Usage - users)" };
+  var NAME_OF = { pedal: "Central Deck", "pedal-control": "Central Pedal Control", control: "Central Control", usage: "Central Usage" };
+  var KIND_NAME = { P: "P key (Central Deck / Central Pedal Control)", A: "A key (Central Control - admins)", U: "U key (Central Usage - users)" };
   var DAY = 864e5;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function load() { try { return JSON.parse(localStorage.getItem(LS) || "null"); } catch (_) { return null; } }
-  function save(s) { try { if (s) localStorage.setItem(LS, JSON.stringify(s)); else localStorage.removeItem(LS); } catch (_) { } if (opts && opts.persist) try { opts.persist(s); } catch (_) { } }   // (persist: the Central Pedal keeps a copy with its driver)
+  function save(s) { try { if (s) localStorage.setItem(LS, JSON.stringify(s)); else localStorage.removeItem(LS); } catch (_) { } if (opts && opts.persist) try { opts.persist(s); } catch (_) { } }   // (persist: the Central Deck keeps a copy with its driver)
   function deviceId() {
     var d = null; try { d = localStorage.getItem(DEV); } catch (_) { }
     var u = (location.search.match(/[?&]cudev=([A-Za-z0-9-]{8,80})/) || [])[1];   // (the phone app's own id: Central Usage comes from the main admin's address)
@@ -86,7 +86,7 @@
   // each one's end date. (9.8) Central Pads comes with every other plan: a package with any of the four opens the pads too.
   // A key works on 3 of its holder's devices, each a different app (one Central Usage, one Central Control, one pedal...).
   // They're checked on the website when added, when the app opens online and every few hours; one keeps working offline for
-  // 14 days after its last good check (never past its end date). The Central Pedal keeps them with its driver (packages.json),
+  // 14 days after its last good check (never past its end date). The Central Deck keeps them with its driver (packages.json),
   // so the app, Pedal Control and both small screens see the same ones; the computers keep their own.
   // With licensing off (no website set) every plan is open.
   var PLAN_IDS = ["keys", "plugins", "instrument", "pedals", "pads", "utility"], PK_LS = "cc-packages", OFFLINE_DAYS = 14;
@@ -94,7 +94,7 @@
   var SOUND_PLANS = ["keys", "plugins", "instrument", "pedals"];   // (10.2: these come with Central Pads; Central Utility doesn't)
   var pk = { list: [], msg: "", busy: false };
   try { pk.list = JSON.parse(localStorage.getItem(PK_LS) || "[]") || []; } catch (_) { pk.list = []; }
-  function onPedal() { return app === "pedal" || app === "pedal-control"; }   // (the packages belong to the Central Pedal)
+  function onPedal() { return app === "pedal" || app === "pedal-control"; }   // (the packages belong to the Central Deck)
   function pkDevice() { var b = window.__pedalBridge, id = onPedal() && b && b.info && b.info.deviceId; return id && /^[A-Za-z0-9-]{8,80}$/.test(id) ? id : deviceId(); }
   function cleanPlans(p) {
     var out = {}; if (p && typeof p === "object") PLAN_IDS.forEach(function (id) { if (p[id]) out[id] = String(p[id]); });
@@ -187,7 +187,7 @@
       (pk.msg ? '<p class="small">' + esc(pk.msg) + "</p>" : "");
     return '<section class="' + (cls || "") + '" data-st="packages" id="pkgSettings"><h3>Packages</h3>' +
       (!on() ? '<p class="muted">For now every sound, board and pedal is open to everyone. Once the Motion Audio website is up, you add the key from your sound plan here.</p>'
-        : '<p class="muted">Sound plans: Central Keys (pianos, synths), Central Plugins (EQ, compressors, reverb, delay on tracks, pads, channels and the instrument), Central Instrument (basses, guitars, strings, brass, winds), Central Pedals (drive, fuzz, wah, modulation, amps, cabs) and Central Pads (pads in every key for the pad pedal - it comes with every other plan too). Each is a yearly package with its own key, for 3 of your devices - each a different app (say Central Usage, Central Control and a Central Pedal). ' + (onPedal() ? "Packages here are kept by the Central Pedal, so its screens and Pedal Control see them too." : "") + "</p>") + form + "</section>";
+        : '<p class="muted">Sound plans: Central Keys (pianos, synths), Central Plugins (EQ, compressors, reverb, delay on tracks, pads, channels and the instrument), Central Instrument (basses, guitars, strings, brass, winds), Central Pedals (drive, fuzz, wah, modulation, amps, cabs) and Central Pads (pads in every key for the pad pedal - it comes with every other plan too). Each is a yearly package with its own key, for 3 of your devices - each a different app (say Central Usage, Central Control and a Central Deck). ' + (onPedal() ? "Packages here are kept by the Central Deck, so its screens and Pedal Control see them too." : "") + "</p>") + form + "</section>";
   }
   function pkRedraw() { var el2 = document.getElementById("pkgSettings"); if (el2) { var keep = el2.querySelector("#pkgKey"), v = keep ? keep.value : ""; el2.outerHTML = pkSectionHtml(el2.className); var k2 = document.getElementById("pkgKey"); if (k2 && v && !pk.busy && !/^Added/.test(pk.msg)) k2.value = v; } }
   document.addEventListener("click", function (e) {
@@ -249,7 +249,7 @@
     s.textContent += s.textContent.replace(/#licWiz/g, "#licMini") + "#licWiz button.bad-btn,#licMini button.bad-btn,section button.bad-btn{background:#7f1d1d;border-color:#b91c1c;color:#fff}#licMini textarea{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line,#343a44);background:#071321;color:inherit}";
     document.head.appendChild(s);
   }
-  function wifiPanel() {   // the Central Pedal's own Wi-Fi list (js/touch-wifi.js does the connecting)
+  function wifiPanel() {   // the Central Deck's own Wi-Fi list (js/touch-wifi.js does the connecting)
     if (app !== "pedal" || !window.PPTouchWifi || !(window.__pedalBridge && window.__pedalBridge.connected)) return '<p class="muted">Connect this ' + (app === "usage" || app === "pedal-control" ? "device" : "computer") + " to Wi-Fi (or a cable) in its own settings, then press Try again.</p>";
     return window.PPTouchWifi.wifiHtml(null, ui.wifi || null) || "";
   }
@@ -267,7 +267,7 @@
       btns = (on() ? '<button data-lw="back">Back</button>' : "") + '<button class="primary" data-lw="prod">Next</button>';
     } else if (s === 2) {
       body = (st && st.blocked ? '<p class="bad">' + esc(st.blocked) + "</p>" : "") +
-        '<label><span>License key - it starts with <b>' + kind + "</b> · " + esc({ P: "Central Pedal / Central Pedal Control", A: "Central Control (admins)", U: "Central Usage (users)" }[kind]) + '</span><input id="lwKey" class="lw-key" maxlength="29" value="' + esc(pretty(ui.key || (st && st.key) || opts.presetKey || "")) + '" placeholder="' + kind + 'XXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"></label>' +
+        '<label><span>License key - it starts with <b>' + kind + "</b> · " + esc({ P: "Central Deck / Central Pedal Control", A: "Central Control (admins)", U: "Central Usage (users)" }[kind]) + '</span><input id="lwKey" class="lw-key" maxlength="29" value="' + esc(pretty(ui.key || (st && st.key) || opts.presetKey || "")) + '" placeholder="' + kind + 'XXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"></label>' +
         '<label>This device’s name (so you know it on the website)<input id="lwDev" value="' + esc(ui.devName || (st && st.deviceName) || opts.deviceName || NAME_OF[app]) + '"></label>' +
         (!on() ? '<p class="muted">The Motion Audio website isn’t open yet. For now use the default key, <b>' + esc(DEFAULT_KEYS[kind]) + "</b>" + (DEMO_KEYS[kind] ? ", or the demo church’s key, <b>" + esc(DEMO_KEYS[kind]) + "</b>" : "") + ".</p>" : "") +
         '<p class="muted">Your key is in the email your church sent you, and on your church’s page on our website. ' + (kind === "A" || app === "pedal" ? "It works on one device at a time" : "It works on two devices (for example the church’s and your own) with the same account and the same settings") + '. To move it, press Release key under Settings → Packages &amp; key on the old one.</p>';
@@ -375,7 +375,7 @@
     catch (e) { ui.msg = e.name === "AbortError" ? "The website didn't answer. Check the internet and try again." : e.message; }
     ui.busy = false; draw();
   }
-  function shareToken(token) {   // the same account signs in to Central Tracks in Central Pedal / Central Pedal Control
+  function shareToken(token) {   // the same account signs in to Central Tracks in Central Deck / Central Pedal Control
     if (app !== "pedal" && app !== "pedal-control") return;
     try { var c = JSON.parse(localStorage.getItem("central-tracks") || "{}"); if (!c.server) c.server = base(); if (c.server === base()) c.token = token; localStorage.setItem("central-tracks", JSON.stringify(c)); } catch (_) { }
   }
@@ -400,7 +400,7 @@
 
   // ------------------------------------------------------------- Settings → License
   function settingsHtml(cls) {
-    if (!keysOn() || app === "pedal") return packagesHtml(cls);   // (the Central Pedal has no license key of its own: just its packages)
+    if (!keysOn() || app === "pedal") return packagesHtml(cls);   // (the Central Deck has no license key of its own: just its packages)
     var s = st || {};
     if (!on()) return packagesHtml(cls) + '<section class="' + (cls || "") + '" data-st="license" id="licSettings"><h3>License</h3>' +
       (licensed() ? "<p>✓ " + esc(NAME_OF[app]) + " · " + esc(KIND_NAME[s.kind] || "") + "</p><p class=\"muted\">Key <code>" + esc(s.key) + "</code>" + (isDemo(s.key) ? " · <b>Demo key</b>" : s.isDefault || isDefault(s.key) ? " · <b>Default key (temporary)</b>" : "") + (s.church ? " · " + esc(s.church) : "") + (s.production ? " · " + esc(s.production) : "") + "</p>" +
@@ -511,7 +511,7 @@
 
   // ------------------------------------------------------------- errors: what goes wrong in the app goes to the website
   // (the support email hears about each new kind of error). The page's own errors, the computer app's (window.CCReportError
-  // from its main process) and the Central Pedal driver's (driverError). At most 20 a run; the same one once.
+  // from its main process) and the Central Deck driver's (driverError). At most 20 a run; the same one once.
   var appVer = "", SRC = { pedal: "central-pedal", "pedal-control": "central-pedal-control", control: "central-control", usage: "central-usage", player: "central-control" };
   var reported = {}, nReported = 0, early = [];
   function reportError(message, stack, kind) {
@@ -536,9 +536,9 @@
     opts = o2 || {}; app = opts.app; st = load(); learnVersion();
     early.splice(0).forEach(function (x) { reportError(x[0], x[1], x[2]); });
     if (window.PPFeatures) window.PPFeatures.on("driverError", function (m) { reportError("Driver: " + m.message, m.stack, "driver"); });
-    if (!st && opts.saved && opts.saved.key) { st = opts.saved; try { localStorage.setItem(LS, JSON.stringify(st)); } catch (_) { } }   // (this browser forgot it: the Central Pedal's driver kept a copy)
+    if (!st && opts.saved && opts.saved.key) { st = opts.saved; try { localStorage.setItem(LS, JSON.stringify(st)); } catch (_) { } }   // (this browser forgot it: the Central Deck's driver kept a copy)
     pkStart();
-    if (!KIND_OF[app] || !keysOn() || app === "pedal") { markReady(); return; }   // (the player window inside Central Control; licensing off; the Central Pedal itself needs no key - only packages)
+    if (!KIND_OF[app] || !keysOn() || app === "pedal") { markReady(); return; }   // (the player window inside Central Control; licensing off; the Central Deck itself needs no key - only packages)
     if (st && st.app && KIND_OF[st.app] !== KIND_OF[app]) st = { production: st.production };   // (a key for another app)
     if (complete()) { markReady(); recheck(); tellUpdater(); }
     else open();
@@ -548,7 +548,7 @@
     setInterval(recheck, 6 * 3600e3);
     if (window.PPFeatures) { window.PPFeatures.on("systemStatus", function (m) { if (m.wifi) { ui.wifi = m.wifi; if (el && ui.step === 0) draw(); } }); window.PPFeatures.on("wifiResult", function (m) { if (el && ui.step === 0 && m.ok) setTimeout(checkNet, 2500); }); }
   }
-  // packages: from the Central Pedal's driver (on the pedal and in Pedal Control), checked now and every few hours
+  // packages: from the Central Deck's driver (on the pedal and in Pedal Control), checked now and every few hours
   var pkStarted = false;
   function pkStart() {
     if (pkStarted) return; pkStarted = true;
@@ -559,7 +559,7 @@
     window.addEventListener("online", function () { setTimeout(checkPackages, 3000); });
     setInterval(plansChanged, 60e3);   // (a plan ends at its date, or 14 days offline)
   }
-  // the driver's hello came late (a Central Pedal still starting): the key on its card, its id, its saved copy
+  // the driver's hello came late (a Central Deck still starting): the key on its card, its id, its saved copy
   function update(o2) {
     if (o2 && Array.isArray(o2.packages) && onPedal()) pkFromDriver(o2.packages);
     Object.keys(o2 || {}).forEach(function (k) { if (o2[k] != null && o2[k] !== "") opts[k] = o2[k]; });

@@ -110,11 +110,11 @@
             window.CP.busy();
             if (!res || !res.ok) throw new Error((res && res.error) || "It couldn't be installed.");
             window.CP.modal('<h2>Installed</h2><p>“' + esc(p.name) + "” is in " + esc(res.apps.join(", ")) + " on this computer, as one of your own sounds (it needs no plan).</p>" +
-              (res.saved ? '<p class="muted">For a Central Pedal: on the pedal, Settings → Packages → Libraries → Install from a file, with <b>' + esc(res.saved) + "</b>.</p>" : "") + '<div class="cp-row end"><button class="primary" data-close>Done</button></div>');
+              (res.saved ? '<p class="muted">For a Central Deck: on the pedal, Settings → Packages → Libraries → Install from a file, with <b>' + esc(res.saved) + "</b>.</p>" : "") + '<div class="cp-row end"><button class="primary" data-close>Done</button></div>');
           });
         }
         window.CP.busy(); Z.download(lib.id + ".zip", lib.zip, "application/zip");
-        window.CP.modal("<h2>Ready for your apps</h2><p>We saved <b>" + esc(lib.id) + ".zip</b> to your downloads. In Central Control, Central Usage or on the Central Pedal: Settings → Packages → Libraries → Install from a file, and pick it. It's yours: it needs no plan.</p><p class=\"muted\">The Central Production app on a computer puts it straight into your apps.</p><div class=\"cp-row end\"><button class=\"primary\" data-close>OK</button></div>");
+        window.CP.modal("<h2>Ready for your apps</h2><p>We saved <b>" + esc(lib.id) + ".zip</b> to your downloads. In Central Control, Central Usage or on the Central Deck: Settings → Packages → Libraries → Install from a file, and pick it. It's yours: it needs no plan.</p><p class=\"muted\">The Central Production app on a computer puts it straight into your apps.</p><div class=\"cp-row end\"><button class=\"primary\" data-close>OK</button></div>");
       });
     }).catch(function (e) { window.CP.busy(); window.CP.toast(e.message || String(e), "bad"); });
   }

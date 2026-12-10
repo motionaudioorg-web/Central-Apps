@@ -1,5 +1,5 @@
 /* The DAW - MIDI and foot controls (10.6): any pad, button, knob, fader or footswitch on a MIDI controller (or a
- * Central Pedal / footswitch sending MIDI) runs the transport and the mix.
+ * Central Deck / footswitch sending MIDI) runs the transport and the mix.
  *   CDawControl.ACTIONS                 [[id, label, kind]]   kind: "press" (a button / footswitch) or "level" (a knob / fader)
  *   CDawControl.bindings()              { actionId: { type: "note" | "cc", ch, num, device } }
  *   CDawControl.learn(id) -> Promise    the next message moved/pressed is kept for that action

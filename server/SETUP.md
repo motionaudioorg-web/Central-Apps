@@ -42,7 +42,7 @@ You need **3 accounts**. Do them in this order.
      { "AllowedOrigins": ["*"], "AllowedMethods": ["GET"], "AllowedHeaders": ["*"], "MaxAgeSeconds": 3600 }
    ]
    ```
-   (The first lets the website upload; the second lets Central Pedal and Central Pedal Control download.)
+   (The first lets the website upload; the second lets Central Deck and Central Pedal Control download.)
 5. Back on the R2 page → **Manage R2 API Tokens** → *Create API token* → permission **Object Read & Write**,
    apply to the `central-tracks` bucket → *Create*. Copy the **Access Key ID**, **Secret Access Key**, and the
    **endpoint** (`https://<account-id>.r2.cloudflarestorage.com`). The secret is shown once.
@@ -124,7 +124,7 @@ them all on the website: Account → *Errors, support, backups*.
 - In test mode, buy a pack with card `4242 4242 4242 4242`, any future date, any CVC: the payment form opens on the
   page, and the keys and Central Services slots show up on the thank-you screen and on your church's page.
 - `4000 0000 0000 0259` pays, then gets disputed: the keys stop working. Refunding an order in Stripe does the same.
-- In Central Pedal or Central Pedal Control: **+ Add songs → Central Tracks → Central Tracks server** = your site
+- In Central Deck or Central Pedal Control: **+ Add songs → Central Tracks → Central Tracks server** = your site
   address → sign in → add a track.
 - When it all works, switch Stripe out of test mode: put the live keys (`pk_live_`, `rk_live_` or `sk_live_`) and a
   live webhook secret in Render.
@@ -141,7 +141,7 @@ name, the key, then the account.
 - **Everything in the store comes with keys**, and keys belong to a church. You buy signed in. Your first purchase
   makes your church's account, with you as its **main admin**.
 - **Keys:** 16 letters and digits, shown as `P7K3-9QXM-2HDA-VW8F`.
-  - **P** keys are for Central Pedal and Central Pedal Control.
+  - **P** keys are for Central Deck and Central Pedal Control.
   - **A** keys are for Central Control (admins).
   - **U** keys are for Central Usage (users).
 
@@ -223,7 +223,7 @@ them read by someone who knows your state's rules before you launch, and change 
 
 ## Pedal builds (private)
 
-The Central Pedal's software is closed. Its builds (the pedal app, SD card images and the two boards' firmware) live
+The Central Deck's software is closed. Its builds (the pedal app, SD card images and the two boards' firmware) live
 in the same R2 bucket under `builds/`, never on GitHub. Sign in as the owner (with the code), then Account → *Pedal
 builds*: pick what it is, type the version and what changed, choose the file and press Upload. The browser sends it
 straight to R2 (up to 4.9 GB in one go: compress an image with `xz -T0 -9` first); the site checks the size and works
