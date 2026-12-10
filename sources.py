@@ -720,8 +720,14 @@ class Updater:
     settings live in the data folder, which an update never touches."""
 
     API = "https://api.github.com"
-    DEFAULT_REPO = "MotionAudio/Central-Apps"
-    OLD_REPOS = ("motionaudioorg-web/central-apps",)   # (10.8.1 looked there for a planned move that didn't happen: back to DEFAULT_REPO)
+    # Motion Audio publishes the official releases on two GitHub accounts (10.8.3): a check reads both and takes the
+    # newest release either one has; one that doesn't answer is skipped. A repo typed in by hand is the only one read.
+    OFFICIAL_REPOS = ("MotionAudio/Central-Apps", "motionaudioorg-web/Central-Apps")
+    DEFAULT_REPO = OFFICIAL_REPOS[0]
+
+    @classmethod
+    def is_official(cls, repo):
+        return str(repo or "").strip().strip("/").lower() in tuple(r.lower() for r in cls.OFFICIAL_REPOS)
 
     def __init__(self, path, current, download_dir, api=None):
         self.path = path
@@ -734,7 +740,7 @@ class Updater:
                 self.cfg.update(json.load(fh))
         except (OSError, ValueError):
             pass
-        if str(self.cfg.get("repo") or "").strip().strip("/").lower() in self.OLD_REPOS:   # 10.8.1's address for the official releases: back to the real one
+        if self.is_official(self.cfg.get("repo")):   # either account's address (10.8.1's included): the official releases, both accounts
             self.cfg["repo"] = ""
         if not self.cfg.get("repo"):   # where the official releases are published (Settings → Software updates can change it)
             self.cfg["repo"] = os.environ.get("CC_UPDATE_REPO", self.DEFAULT_REPO)
@@ -747,7 +753,7 @@ class Updater:
             if k in cfg:
                 self.cfg[k] = cfg[k] if k == "repo" else bool(cfg[k])
         self.cfg["repo"] = re.sub(r"^https?://github\.com/", "", str(self.cfg.get("repo") or "").strip()).strip("/") or self.DEFAULT_REPO   # empty = the official releases
-        if self.cfg["repo"].lower() in self.OLD_REPOS:
+        if self.is_official(self.cfg["repo"]):
             self.cfg["repo"] = self.DEFAULT_REPO
         self._write()
         return self.status()
@@ -761,7 +767,7 @@ class Updater:
     def status(self):
         lt = self.latest or {}
         newer = bool(lt and version_tuple(lt.get("version")) > version_tuple(self.current))
-        return {"type": "updateStatus", "current": self.current, "repo": self.cfg.get("repo"), "auto": bool(self.cfg.get("auto")), "autoInstall": self.cfg.get("autoInstall") is not False, "lastCheck": self.cfg.get("lastCheck") or 0,
+        return {"type": "updateStatus", "current": self.current, "repo": self.cfg.get("repo"), "repos": self.repos(), "from": lt.get("repo"), "auto": bool(self.cfg.get("auto")), "autoInstall": self.cfg.get("autoInstall") is not False, "lastCheck": self.cfg.get("lastCheck") or 0,
                 "available": newer, "latest": lt.get("version"), "notes": (lt.get("notes") or "")[:2000], "published": lt.get("published"), "hasPi": bool(lt.get("zip")), "error": self.error, "busy": self.busy}
 
     def _get(self, url, timeout=20, raw=False):
@@ -770,19 +776,32 @@ class Updater:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return resp.read() if raw else json.loads(resp.read().decode() or "null")
 
+    def repos(self):
+        """The GitHub repositories a check reads: both official accounts, or the one typed in Settings."""
+        repo = self.cfg.get("repo")
+        return list(self.OFFICIAL_REPOS) if self.is_official(repo) else [repo]
+
     def check(self):
         repo = self.cfg.get("repo")
         if not repo or "/" not in repo:
             self.error = "set the update source (owner/repo on GitHub) first"
             return self.status()
-        try:
-            rel = self._get("%s/repos/%s/releases/latest" % (self.api, repo))
-            assets = {a.get("name"): a.get("browser_download_url") for a in (rel.get("assets") or [])}
-            self.latest = {"version": (rel.get("tag_name") or rel.get("name") or "").lstrip("vV"), "notes": rel.get("body") or "", "published": rel.get("published_at"),
-                           "zip": assets.get("central-control-source.zip"), "sums": assets.get("SHA256SUMS"), "assets": assets}
+        found, first_error = [], None
+        for source in self.repos():   # every account; one that doesn't answer (or has no such repository) is skipped
+            try:
+                rel = self._get("%s/repos/%s/releases/latest" % (self.api, source))
+                assets = {a.get("name"): a.get("browser_download_url") for a in (rel.get("assets") or [])}
+                found.append({"version": (rel.get("tag_name") or rel.get("name") or "").lstrip("vV"), "notes": rel.get("body") or "", "published": rel.get("published_at"),
+                              "zip": assets.get("central-control-source.zip"), "sums": assets.get("SHA256SUMS"), "assets": assets, "repo": source})
+            except Exception as error:
+                first_error = first_error or error
+        if found:
+            # the newest; the same version on both accounts: the copy with the Pi update in it, then the first account's
+            found.sort(key=lambda r: (version_tuple(r["version"]), bool(r.get("zip"))), reverse=True)
+            self.latest = found[0]
             self.error = None
-        except Exception as error:
-            self.error = explain_network_error(error)
+        else:
+            self.error = explain_network_error(first_error)
         self.cfg["lastCheck"] = int(time.time())
         try:
             self._write()

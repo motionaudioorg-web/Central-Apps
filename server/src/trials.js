@@ -11,6 +11,7 @@ import * as pay from "./payments.js";
 import { sendMail, escHtml } from "./mail.js";
 import { config } from "./config.js";
 import { currentTenths, fmt, everyoneList, setEveryone } from "./versions.js";
+import { releasesOf, publicRepos } from "./repos.js";
 import { isAdmin } from "./auth.js";
 import { mintTrialPackage, sendPackage, pretty as prettyPackage } from "./plans.js";
 
@@ -117,9 +118,9 @@ export function routes(api, { wrap, brake, requireUser, needConfirmed }) {
   }));
   api.get("/admin/releases", requireUser, wrap(async (req, res) => {
     await staff(req);
-    const ev = await everyoneList(), apiBase = process.env.CC_UPDATE_API || "https://api.github.com", repo = process.env.CC_UPDATE_REPO || "MotionAudio/Central-Apps";
-    let list = [];
-    try { const r = await fetch(apiBase + "/repos/" + repo + "/releases?per_page=30", { headers: { Accept: "application/vnd.github+json", "User-Agent": "motion-audio" }, signal: AbortSignal.timeout(10000) }); if (r.ok) list = await r.json(); } catch (_) { }
+    const ev = await everyoneList();
+    let list = [];   // (both accounts' releases, newest first; the same version on both is listed once)
+    try { const seen = new Set(); list = (await releasesOf(publicRepos(), { path: "/releases?per_page=30", timeout: 10000 })).filter((x) => /^v?\d/.test(String(x.tag_name || "")) && !seen.has(x.tag_name) && seen.add(x.tag_name)); } catch (_) { }
     res.json({ current: fmt(await currentTenths()), releases: (Array.isArray(list) ? list : []).filter((x) => !x.draft).map((x) => { const v = String(x.tag_name || "").replace(/^v/i, ""); return { version: v, name: x.name || x.tag_name, published: x.published_at, everyone: ev.includes(v) }; }), everyone: ev });
   }));
   api.post("/admin/releases", requireUser, wrap(async (req, res) => {

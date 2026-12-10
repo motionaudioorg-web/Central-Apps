@@ -1,6 +1,7 @@
 /* Updates for the Android apps (Central Usage, Central Pedal Control, Central Services), installed from the APK on the
  * download page. Every time the app opens it looks at the GitHub releases (window.APP_UPDATE, written by
- * tools/add-android-update.js when the APK is built). A newer APK found: after a 10-second notice the app opens its
+ * tools/add-android-update.js when the APK is built) - of both Motion Audio accounts (APP_UPDATE.repos, 10.8.3), taking
+ * the newest APK either one has; an account that doesn't answer is skipped. A newer APK found: after a 10-second notice the app opens its
  * download, and Android shows "Update" - Android only lets a person install an app, so that one tap is theirs.
  * The new APK is signed with the same key and has the same app id, so Android keeps everything the app saved: songs,
  * setlists, settings, the license key and the sign-in. ("Not now" skips it until the app opens again.)
@@ -18,16 +19,25 @@
   function settle() { if (settled) return; settled = true; var w = waiting; waiting = []; w.forEach(function (fn) { try { fn(); } catch (_) { } }); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
-  // the newest APK of this app in the last releases
+  // the repos to read: both accounts (repos), or the one an older build named (repo)
+  var repos = Array.isArray(cfg.repos) && cfg.repos.length ? cfg.repos : cfg.repo ? [cfg.repo] : [];
+  function releases(repo) {
+    var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 8000);
+    return fetch("https://api.github.com/repos/" + repo + "/releases?per_page=10", { cache: "no-store", signal: ctl.signal, headers: { Accept: "application/vnd.github+json" } })
+      .then(function (r) { clearTimeout(t); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+  }
+  // the newest APK of this app in the last releases of every repo; only when none answers is it a failure
   function look() {
-    var re = new RegExp(cfg.asset), ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 8000);
-    return fetch("https://api.github.com/repos/" + cfg.repo + "/releases?per_page=10", { cache: "no-store", signal: ctl.signal, headers: { Accept: "application/vnd.github+json" } })
-      .then(function (r) { clearTimeout(t); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (list) {
+    var re = new RegExp(cfg.asset);
+    return Promise.all(repos.map(function (repo) { return releases(repo).then(function (l) { return { ok: true, list: l }; }, function () { return { ok: false }; }); }))
+      .then(function (answers) {
+        if (!answers.some(function (a) { return a.ok; })) throw new Error("no answer");
         var best = null;
-        (list || []).forEach(function (rel) {
-          if (rel.draft || rel.prerelease) return;
-          (rel.assets || []).forEach(function (a) { var m = re.exec(a.name); if (m && (!best || newer(m[1], best.version))) best = { version: m[1], url: a.browser_download_url, notes: rel.body || "" }; });
+        answers.forEach(function (a) {
+          (a.list || []).forEach(function (rel) {
+            if (rel.draft || rel.prerelease) return;
+            (rel.assets || []).forEach(function (f) { var m = re.exec(f.name); if (m && (!best || newer(m[1], best.version))) best = { version: m[1], url: f.browser_download_url, notes: rel.body || "" }; });
+          });
         });
         return best && newer(best.version, cfg.version) ? best : null;
       });
@@ -59,7 +69,7 @@
     get found() { return found; },
     newer: newer,
   };
-  if (!android || !cfg.version || !cfg.repo || !cfg.asset) { settle(); return; }
+  if (!android || !cfg.version || !repos.length || !cfg.asset) { settle(); return; }
   var cap5 = setTimeout(settle, 5000);   // no answer in 5 s (no internet yet): the app goes on, and looks again next time
   function start() {
     look().then(function (u) {

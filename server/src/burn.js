@@ -34,6 +34,7 @@ import { isOwner } from "./auth.js";
 import { requireStep } from "./signin.js";
 import { setDeviceClaim } from "./pedals.js";
 import * as store from "./storage.js";
+import { privateRepos, releasesOf, sameRepo } from "./repos.js";
 
 function bad(msg, status = 400) { const e = new Error(msg); e.status = status; return e; }
 
@@ -95,7 +96,9 @@ async function ownerGate(req) {
 }
 
 // ---------------------------------------------------------------- GitHub (the private repo's releases)
-const repo = () => process.env.BURN_REPO || "MotionAudio/central-native";
+// both Motion Audio accounts' central-native (repos.js, 10.8.3): the zips of either; BURN_REPO names others
+const repos = () => privateRepos();
+const repo = () => repos().join(" and ");   // (for messages and the page)
 const ghApi = () => (process.env.BURN_GITHUB_API || "https://api.github.com").replace(/\/+$/, "");
 function ghHeaders(accept) {
   const h = { Accept: accept || "application/vnd.github+json", "User-Agent": "motion-audio-burner", "X-GitHub-Api-Version": "2022-11-28" };
@@ -106,20 +109,22 @@ function ghHeaders(accept) {
 let relCache = { at: 0, list: null };
 async function releases() {
   if (relCache.list && Date.now() - relCache.at < 60e3) return relCache.list;
-  const r = await fetch(ghApi() + "/repos/" + repo() + "/releases?per_page=40", { headers: ghHeaders(), signal: AbortSignal.timeout(15000) }).catch((e) => ({ ok: false, status: 0, why: e.message }));
-  if (!r.ok) {
-    if (r.status === 404 || r.status === 401) throw bad("The website can't read the releases of " + repo() + " on GitHub. Set GITHUB_TOKEN on Render to a token that can read that repo.", 502);
-    throw bad("GitHub didn't answer (" + (r.status || r.why) + "). Try again in a minute.", 502);
+  // every account's repo; one that can't be read is skipped (each release keeps .repo, where its files are)
+  let got;
+  try { got = await releasesOf(repos(), { path: "/releases?per_page=40", api: ghApi(), headers: ghHeaders(), timeout: 15000, byVersion: false }); }
+  catch (e) {
+    if (/answered (404|401)/.test(String(e && e.message))) throw bad("The website can't read the releases of " + repo() + " on GitHub. Set GITHUB_TOKEN on Render to a token that can read those repos.", 502);
+    throw bad("GitHub didn't answer (" + String((e && e.message) || e).replace(/^GitHub answered /, "") + "). Try again in a minute.", 502);
   }
   // (newest first by when it was published: GitHub lists releases by tag name, and pedal-v11.0.0-5 sorts after -11)
-  const list = (await r.json()).filter((x) => !x.draft).sort((a, b) => String(b.published_at || b.created_at || "").localeCompare(String(a.published_at || a.created_at || "")));
+  const list = got.sort((a, b) => String(b.published_at || b.created_at || "").localeCompare(String(a.published_at || a.created_at || "")));
   relCache = { at: Date.now(), list };
   return list;
 }
 const verOf = (rel, name) => { const m = String(name).match(/[-_]v?(\d+\.\d+(?:\.\d+)?(?:-[\w.]+)?)(?=[-_.](?:zip|deb|amd64|x86_64|arm64))/i) || String(rel.tag_name || "").match(/(\d+\.\d+(?:\.\d+)?(?:-[\w.]+)?)/); return m ? m[1] : rel.tag_name || ""; };
 // ---------------------------------------------------------------- the zips the GitHub builds send here
 // A GitHub Actions job proves who it is with its OIDC token (RS256, from token.actions.githubusercontent.com, for the
-// audience "motionaudio-burner"): only a job in BURN_REPO is let in.
+// audience "motionaudio-burner"): only a job in one of the private repos (either account's central-native) is let in.
 const OIDC_ISSUER = "https://token.actions.githubusercontent.com", OIDC_AUDIENCE = "motionaudio-burner";
 const jwksUrl = () => process.env.BURN_OIDC_JWKS || OIDC_ISSUER + "/.well-known/jwks";
 let jwks = { at: 0, keys: [] };
@@ -141,7 +146,7 @@ export async function githubJob(req) {
   const ok = crypto.verify("RSA-SHA256", Buffer.from(m[1] + "." + m[2]), crypto.createPublicKey({ key: jwk, format: "jwk" }), Buffer.from(m[3], "base64url"));
   const now = Date.now() / 1000;
   if (!ok || claims.iss !== OIDC_ISSUER || [].concat(claims.aud).indexOf(OIDC_AUDIENCE) < 0 || !(claims.exp > now) || (claims.nbf && claims.nbf > now + 60)) throw bad("That GitHub token doesn't check out.", 401);
-  if (String(claims.repository || "").toLowerCase() !== repo().toLowerCase()) throw bad("Only " + repo() + "'s builds can send the burner's zips.", 403);
+  if (!repos().some((r) => sameRepo(r, claims.repository))) throw bad("Only the builds of " + repo() + " can send the burner's zips.", 403);
   return claims;
 }
 const slotOf = (name) => SLOTS.find((x) => x.match.test(name)) || null;
@@ -168,11 +173,11 @@ async function assetLink(id) {
   if (f) return { url: await store.downloadUrl(f.storage_key, f.name), name: f.name, bytes: Number(f.bytes), sha256: f.sha256 || null };
   if (/^f/.test(String(id))) throw bad("That file isn't one of the burner's zips.", 404);
   const rels = await releases();
-  let asset = null;
-  for (const rel of rels) for (const a of rel.assets || []) if (String(a.id) === String(id)) asset = a;
+  let asset = null, from = null;
+  for (const rel of rels) for (const a of rel.assets || []) if (String(a.id) === String(id)) { asset = a; from = rel.repo; }
   if (!asset || !SLOTS.some((s) => s.match.test(asset.name))) throw bad("That file isn't one of the burner's zips.", 404);
   // GitHub answers a private asset with a redirect to a link that works for a few minutes: hand that to the app
-  const r = await fetch(ghApi() + "/repos/" + repo() + "/releases/assets/" + asset.id, { headers: ghHeaders("application/octet-stream"), redirect: "manual", signal: AbortSignal.timeout(15000) });
+  const r = await fetch(ghApi() + "/repos/" + from + "/releases/assets/" + asset.id, { headers: ghHeaders("application/octet-stream"), redirect: "manual", signal: AbortSignal.timeout(15000) });
   const url = r.headers.get("location") || (r.ok ? asset.browser_download_url : null);
   if (!url) throw bad("GitHub didn't give a download link (" + r.status + ").", 502);
   return { url, name: asset.name, bytes: asset.size, sha256: /^sha256:[0-9a-f]{64}$/.test(asset.digest || "") ? asset.digest.slice(7) : null };
@@ -222,7 +227,7 @@ export function routes(api, { wrap, requireUser }) {
   api.get("/burn/software", requireUser, wrap(async (req, res) => {
     await gate(req);
     res.set("Cache-Control", "no-store");
-    res.json({ repo: repo(), slots: await software() });
+    res.json({ repo: repo(), repos: repos(), slots: await software() });
   }));
   api.get("/burn/software/:asset/link", requireUser, wrap(async (req, res) => {
     await gate(req);

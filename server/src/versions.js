@@ -3,9 +3,9 @@
 // 9.4 (ten full releases); renewing ($20 a key) moves that to ten full releases past the current one. Central Deck and
 // Central Pedal Control (P) keys get updates forever. An app never stops working - it just doesn't install versions
 // past its key's coverage.
-// Versions are compared as "tenths": 9.4.2 -> 94. The current release comes from GitHub (the newest release of
-// MotionAudio/Central-Apps, looked up at most once an hour) or CURRENT_VERSION.
-const REPO = process.env.CC_UPDATE_REPO || "MotionAudio/Central-Apps";
+// Versions are compared as "tenths": 9.4.2 -> 94. The current release comes from GitHub (the newest release of either
+// account's Central-Apps - repos.js - looked up at most once an hour) or CURRENT_VERSION.
+import { newestPublicRelease } from "./repos.js";
 export const COVER_RELEASES = 10;   // ten full releases = one whole version (8.4 -> 9.4)
 
 export function tenths(v) {
@@ -20,10 +20,7 @@ export async function currentTenths() {
   if (process.env.CURRENT_VERSION) return tenths(process.env.CURRENT_VERSION);
   if (Date.now() - cached.at < 3600e3) return cached.t;
   cached.at = Date.now();
-  try {
-    const r = await fetch("https://api.github.com/repos/" + REPO + "/releases/latest", { headers: { Accept: "application/vnd.github+json", "User-Agent": "motion-audio" }, signal: AbortSignal.timeout(8000) });
-    if (r.ok) { const t = tenths((await r.json()).tag_name); if (t) cached.t = t; }
-  } catch (_) { }
+  try { const t = tenths((await newestPublicRelease()).tag_name); if (t) cached.t = t; } catch (_) { }
   return cached.t;
 }
 // the coverage of a key bought (or renewed) now: through the current version + one whole version

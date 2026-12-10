@@ -7,7 +7,8 @@
 # Other Linux: the AppImage in ~/Applications, with a menu entry. Every download is checked against the release's SHA256SUMS.
 set -euo pipefail
 
-REPO="MotionAudio/Central-Apps"
+# Motion Audio's two GitHub accounts (10.8.3): the newest release either one has; one that doesn't answer is skipped
+REPOS="${CC_UPDATE_REPOS:-MotionAudio/Central-Apps motionaudioorg-web/Central-Apps}"
 PAGE="https://motionaudio.github.io/Central-Apps"
 say() { printf '\033[1m%s\033[0m\n' "$*"; }
 fail() { printf '\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
@@ -43,7 +44,14 @@ DEB=0; command -v apt-get >/dev/null && command -v dpkg >/dev/null && DEB=1
 
 # ---- the newest release
 say "Looking for the newest $NAME…"
-JSON="$(curl -fsSL -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$REPO/releases/latest")" || fail "Couldn't reach GitHub. Check the internet connection and try again."
+JSON=""; BEST=""
+for R in $REPOS; do
+  J="$(curl -fsSL -H 'Accept: application/vnd.github+json' "${CC_UPDATE_API:-https://api.github.com}/repos/$R/releases/latest" 2>/dev/null)" || continue
+  V="$(printf '%s' "$J" | tr -d '\n' | sed -n 's/.*"tag_name": *"[vV]\{0,1\}\([^"]*\)".*/\1/p')"
+  [ -n "$V" ] || continue
+  if [ -z "$BEST" ] || [ "$(printf '%s\n%s\n' "$BEST" "$V" | sort -V | tail -1)" != "$BEST" ]; then JSON="$J"; BEST="$V"; fi
+done
+[ -n "$JSON" ] || fail "Couldn't reach GitHub. Check the internet connection and try again."
 urls() { printf '%s' "$JSON" | grep -o '"browser_download_url": *"[^"]*"' | sed 's/.*"\(https[^"]*\)"/\1/'; }
 pick() {   # pick <ending>: the first file of this app (newest name first) that ends like that
   local p u; for p in $PREFIXES; do u="$(urls | grep -E "/${p}-[0-9][^/]*$1\$" | head -1)"; [ -n "$u" ] && { echo "$u"; return; }; done

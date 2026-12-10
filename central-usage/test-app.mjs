@@ -113,7 +113,7 @@ await check("updates: an empty update source means the official releases (Motion
   const u = new Updater({ product: "central-usage", current: "1.2.0", dir: fs.mkdtempSync(path.join(os.tmpdir(), "cu-upd-")), api: API });
   assert.equal(u.save({ repo: "" }).repo, process.env.CC_UPDATE_REPO || "MotionAudio/Central-Apps");
 });
-await check("updates: settings saved with 10.8.1's address (motionaudioorg-web/Central-Apps) come back to MotionAudio/Central-Apps", async () => {
+await check("updates: settings saved with 10.8.1's address (motionaudioorg-web/Central-Apps) mean the official releases: both accounts (10.8.3)", async () => {
   const { Updater } = require("./updater.js");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cu-upd-"));
   fs.writeFileSync(path.join(dir, "updates.json"), JSON.stringify({ repo: "motionaudioorg-web/Central-Apps", auto: true }));
@@ -121,6 +121,7 @@ await check("updates: settings saved with 10.8.1's address (motionaudioorg-web/C
   try {
     assert.equal(new Updater({ product: "central-usage", current: "1.2.0", dir, api: API }).cfg.repo, "MotionAudio/Central-Apps");
     assert.equal(new Updater({ product: "central-usage", current: "1.2.0", dir, api: API }).save({ repo: "https://github.com/motionaudioorg-web/Central-Apps" }).repo, "MotionAudio/Central-Apps");
+    assert.deepEqual(new Updater({ product: "central-usage", current: "1.2.0", dir, api: API }).repos(), ["MotionAudio/Central-Apps", "motionaudioorg-web/Central-Apps"]);
   } finally { if (env != null) process.env.CC_UPDATE_REPO = env; }
 });
 await check("the updater only accepts a download whose checksum is in SHA256SUMS (redirects followed)", async () => {

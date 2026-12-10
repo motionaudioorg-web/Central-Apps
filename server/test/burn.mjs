@@ -55,6 +55,10 @@ const gh = http.createServer((req, res) => {
       rel("v11.0.0", [a(1, "central-pedal-11.0.0.zip", 1000), a(2, "central-io-pedal-11.0.0.zip", 800), a(3, "central-io-inears-11.0.0.zip", 801), a(4, "central-io-wave-11.0.0.zip", 802), a(5, "central-input-1.0.0.zip", 90), a(6, "central-output-1.0.2.zip", 93), a(7, "notes.txt", 1)]),
     ]));
   }
+  if (/\/repos\/motionaudioorg-web\/central-native\/releases\?/.test(req.url)) {   // (the other account, 10.8.3: an older pedal zip only there)
+    res.setHeader("Content-Type", "application/json");
+    return res.end(JSON.stringify([Object.assign(rel("pedal-v11.0.5", [a(31, "central-pedal-11.0.5.zip", 1100)]), { published_at: "2026-11-10T10:00:00Z" })]));
+  }
   const m = req.url.match(/\/releases\/assets\/(\d+)$/);
   if (m && /octet-stream/.test(req.headers.accept || "")) { res.statusCode = 302; res.setHeader("Location", "https://objects.example.invalid/asset/" + m[1] + "?sig=x"); return res.end(); }
   res.statusCode = 404; res.end("{}");
@@ -107,7 +111,7 @@ try {
   // ---- the zips on GitHub
   const sw = (await j("GET", "/burn/software", null, staff)).body;
   const slot = (id) => (sw.slots || []).find((x) => x.slot === id) || {};
-  ok(sw.repo === "MotionAudio/central-native", "from the private repo by default", sw.repo);
+  ok(sw.repos && sw.repos.join() === "MotionAudio/central-native,motionaudioorg-web/central-native", "from the private repo of both accounts by default", sw.repos);
   ok(slot("pedal").name === "central-pedal-11.1.0.zip" && slot("pedal").version === "11.1.0" && slot("pedal").sha256 === "a".repeat(64), "the newest pedal zip (and its SHA-256)", slot("pedal"));
   ok(slot("control-pedal").name === "central-io-pedal-11.0.0.zip" && slot("control-inears").asset === 3 && slot("control-wave").asset === 4, "the control box's three jobs", sw.slots);
   ok(slot("input").name === "central-input-1.0.0.zip" && slot("output").version === "1.0.2", "the input and output boxes");
@@ -116,6 +120,8 @@ try {
   const link = (await j("GET", "/burn/software/11/link", null, staff)).body;
   ok(link.url === "https://objects.example.invalid/asset/11?sig=x" && link.name === "central-pedal-11.1.0.zip", "a short-lived link to the file", link);
   ok((await j("GET", "/burn/software/7/link", null, staff)).status === 404, "only the burner's files get links");
+  const link2 = (await j("GET", "/burn/software/31/link", null, staff)).body;
+  ok(link2.url === "https://objects.example.invalid/asset/31?sig=x" && ghCalls.some((c) => /\/repos\/motionaudioorg-web\/central-native\/releases\/assets\/31$/.test(c.url)), "a zip on the other account (motionaudioorg-web): its link comes from that repo", link2);
 
   // ---- a GitHub build sends a zip straight here (its OIDC token): that's the one the app gets
   const zipBytes = Buffer.from("PK" + "z".repeat(5000));
@@ -124,6 +130,7 @@ try {
   const upBody = { name: "central-pedal-11.2.0.zip", bytes: zipBytes.length, sha256: zsha };
   ok((await j("POST", "/burn/upload", upBody)).status === 401, "a zip sent without a GitHub token: refused");
   ok((await send(jwt({ repository: "someone/else" }), upBody)).status === 403, "a build of another repo: refused");
+  ok((await send(jwt({ repository: "motionaudioorg-web/central-native" }), { ...upBody, name: "notes.txt" })).status === 400, "a build of the other account's central-native is let in (then this file is refused for its name)");
   ok((await send(jwt({ aud: "other" }), upBody)).status === 401 && (await send(jwt({ exp: Math.floor(Date.now() / 1000) - 10 }), upBody)).status === 401, "the wrong audience, or a token that ran out: refused");
   ok((await send(jwt({}, crypto.generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey), upBody)).status === 401, "a token signed with another key: refused");
   ok((await send(jwt({}), { ...upBody, name: "notes.txt" })).status === 400, "a file that isn't one of the burner's: refused");

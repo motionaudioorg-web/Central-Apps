@@ -8,7 +8,7 @@
 # download is kept, so the next card is quicker.
 set -euo pipefail
 
-REPO="MotionAudio/Central-Apps"
+REPOS="MotionAudio/Central-Apps motionaudioorg-web/Central-Apps"   # Motion Audio's two GitHub accounts (10.8.3): the newest of either
 say()  { printf '\n\033[1;32m%s\033[0m\n' "$*"; }
 note() { printf '   %s\n' "$*"; }
 fail() { printf '\n\033[1;31m%s\033[0m\n' "$*" >&2; FAILED=1; exit 1; }
@@ -166,10 +166,16 @@ note "Leave the card in. The rest runs by itself."
 # ---- the newest Central Pedal
 say "Downloading the newest Central Pedal"
 apt-get install -y -qq curl unzip ca-certificates >/dev/null
-API="https://api.github.com/repos/$REPO/releases/latest"
-REL="$(curl -fsSL "$API")" || fail "Couldn't reach GitHub - is this PC online?"
-# (grep -m1 stops reading early: under pipefail that used to end the whole script without a word)
-TAG="$(printf '%s' "$REL" | python3 -c 'import json, sys; print(json.load(sys.stdin).get("tag_name", ""))' 2>/dev/null || true)"
+TAG=""; REPO=""; REACHED=0
+for R in $REPOS; do   # each account's newest release; the newer one wins (the same version: the first account's)
+  REL="$(curl -fsSL "https://api.github.com/repos/$R/releases/latest" 2>/dev/null)" || continue
+  REACHED=1
+  # (grep -m1 stops reading early: under pipefail that used to end the whole script without a word)
+  T="$(printf '%s' "$REL" | python3 -c 'import json, sys; print(json.load(sys.stdin).get("tag_name", ""))' 2>/dev/null || true)"
+  [ -n "$T" ] || continue
+  if [ -z "$TAG" ] || [ "$(printf '%s\n%s\n' "${TAG#v}" "${T#v}" | sort -V | tail -1)" != "${TAG#v}" ]; then TAG="$T"; REPO="$R"; fi
+done
+[ "$REACHED" = 1 ] || fail "Couldn't reach GitHub - is this PC online?"
 [ -n "$TAG" ] || fail "Couldn't read the newest version from GitHub - try again in a minute."
 ZIP_URL="https://github.com/$REPO/releases/download/$TAG/central-control-source.zip"
 SUMS_URL="https://github.com/$REPO/releases/download/$TAG/SHA256SUMS"

@@ -2061,7 +2061,7 @@ async def main():
         check("an empty update source goes back to the official releases (MotionAudio/Central-Apps)", blank and blank["repo"] == "MotionAudio/Central-Apps", blank)
         await send({"type": "updates", "action": "config", "config": {"repo": "motionaudioorg-web/Central-Apps"}})
         moved = await next_message(lambda m: m["type"] == "updateStatus", 3.0)
-        check("10.8.1's address for the official releases (motionaudioorg-web/Central-Apps) comes back to MotionAudio/Central-Apps", moved and moved["repo"] == "MotionAudio/Central-Apps", moved)
+        check("either account's address (here motionaudioorg-web/Central-Apps) means the official releases: both accounts are read (10.8.3)", moved and moved["repo"] == "MotionAudio/Central-Apps" and moved.get("repos") == ["MotionAudio/Central-Apps", "motionaudioorg-web/Central-Apps"], moved)
         await send({"type": "updates", "action": "config", "config": {"repo": "church/cc"}})
         await next_message(lambda m: m["type"] == "updateStatus", 3.0)
         await send({"type": "updates", "action": "opened"})

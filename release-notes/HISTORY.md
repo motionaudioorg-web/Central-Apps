@@ -2,6 +2,10 @@
 
 The short version of what changed in each release, newest first. Most versions also have their own page in this folder with the full notes.
 
+### 10.8.3
+
+Updates come from both of Motion Audio's GitHub accounts (MotionAudio/Central-Apps and motionaudioorg-web/Central-Apps): every app, the Central Deck and the website take the newest release either one has, and one account not answering is fine. The big pedal is now Central Deck, and the small pads pedal is Central Swell.
+
 ### 10.8.2
 
 Updates come from MotionAudio/Central-Apps again: 10.8.1's new address (motionaudioorg-web/Central-Apps) was for a move that didn't go ahead, and a saved copy of it changes back by itself. Devices still on 10.8.1 find 10.8.2 at the address they look at.

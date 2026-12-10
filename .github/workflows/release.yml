@@ -50,6 +50,7 @@ jobs:
     env:
       VER: ${{ needs.version.outputs.version }}
       RCLONE_CONF: ${{ secrets.RCLONE_CONFIG }}
+      MIRROR_TOKEN: ${{ secrets.MIRROR_TOKEN }}
       FOLDER: ${{ vars.GDRIVE_FOLDER || 'Central Apps' }}
     steps:
       - uses: actions/checkout@v4
@@ -84,6 +85,17 @@ jobs:
           printf '\n\n' >> /tmp/notes.md
           sed "s/{VER}/$VER/g" release-notes/DOWNLOADS.md >> /tmp/notes.md
           gh release create "v$VER" release/$VER/* --title "Central $VER" --notes-file /tmp/notes.md --target "$GITHUB_SHA"
+      - name: Copy to Motion Audio's other GitHub account (when set up)
+        # 10.8.3: the apps read both accounts (MotionAudio and motionaudioorg-web), so one copy reaches everything
+        # from 10.8.3 on. Apps still on 10.8.2 read only MotionAudio/Central-Apps (10.8.1: only motionaudioorg-web):
+        # with a token for the other account's Central-Apps (repository secret MIRROR_TOKEN, "Contents: read and
+        # write" on that repo) the same release goes there too, so those find it as well.
+        if: env.MIRROR_TOKEN != ''
+        run: |
+          case "$(echo "$GITHUB_REPOSITORY" | tr 'A-Z' 'a-z')" in motionaudio/*) OTHER="motionaudioorg-web/Central-Apps" ;; *) OTHER="MotionAudio/Central-Apps" ;; esac
+          if GH_TOKEN="$MIRROR_TOKEN" gh release view "v$VER" --repo "$OTHER" >/dev/null 2>&1; then echo "$OTHER already has v$VER"; exit 0; fi
+          GH_TOKEN="$MIRROR_TOKEN" gh release create "v$VER" release/$VER/* --repo "$OTHER" --title "Central $VER" --notes-file /tmp/notes.md \
+            || echo "::warning::Couldn't copy v$VER to $OTHER (check MIRROR_TOKEN) - this account's release is out either way"
       - name: Copy to Google Drive (when set up - DRIVE-SETUP.md)
         if: env.RCLONE_CONF != ''
         run: |

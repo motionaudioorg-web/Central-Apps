@@ -2,7 +2,8 @@
 // answers for two weeks:
 //   website      this server answers and its database does
 //   signin       accounts can be read (the users table) and new sign-ins work (the token secret is set)
-//   downloads    GitHub's releases answer (every app and library downloads from there)
+//   downloads    GitHub's releases answer (every app and library downloads from there): up when both Motion Audio
+//                accounts answer, degraded when one does (downloads still work from the other)
 //   payments     Stripe answers (only when payments are set up; otherwise "not set up")
 //   storage      Central Tracks storage: a small file written and read back
 // Each is up, degraded (slow or partly working) or down. Motion Audio staff can post an incident note, shown on top.
@@ -12,11 +13,13 @@ import { config, SITE_VERSION } from "./config.js";
 import { isAdmin } from "./auth.js";
 import { requireStep } from "./signin.js";
 import * as store from "./storage.js";
+import { publicRepos, ghFetch } from "./repos.js";
 
 function bad(msg, status = 400) { const e = new Error(msg); e.status = status; return e; }
 export const SERVICES = [["website", "Website"], ["signin", "Sign-in and accounts"], ["downloads", "Downloads (app updates and libraries)"], ["payments", "Payments"], ["storage", "Central Tracks storage"]];
 const SLOW_MS = 4000;
-const releasesApi = () => String(process.env.CC_UPDATE_API || "https://api.github.com/repos/MotionAudio/Central-Apps/releases/latest");
+// each account's newest release (CC_UPDATE_API: GitHub's address, or - older settings - one full releases address)
+const releasesApis = () => { const a = String(process.env.CC_UPDATE_API || "https://api.github.com").replace(/\/+$/, ""); return /\/releases/.test(a) ? [a] : publicRepos().map((r) => a + "/repos/" + r + "/releases/latest"); };
 const stripeApi = () => String(process.env.STRIPE_API_URL || "https://api.stripe.com").replace(/\/+$/, "");
 
 async function timed(fn) { const t = Date.now(); try { const v = await fn(); return Object.assign({ ms: Date.now() - t }, v); } catch (e) { return { state: "down", ms: Date.now() - t, note: String(e.message || e).slice(0, 200) }; } }
@@ -25,11 +28,19 @@ async function answers(url, opts) {
   const r = await fetch(url, Object.assign({ signal: AbortSignal.timeout(8000), headers: { "User-Agent": "motion-audio-status" } }, opts || {}));
   return r.status;
 }
+const ghAnswers = async (url) => (await ghFetch(url, { headers: { Accept: "application/vnd.github+json", "User-Agent": "motion-audio-status" } })).status;
 export async function runChecks() {
   const res = {};
   res.website = await timed(async () => { await one("SELECT 1 AS ok"); return { state: "up" }; });
   res.signin = await timed(async () => { await one("SELECT COUNT(*) FROM users"); return { state: config.tokenSecret ? "up" : "degraded", note: config.tokenSecret ? "" : "No token secret set" }; });
-  res.downloads = await timed(async () => { const s = await answers(releasesApi()); return s < 400 ? { state: "up" } : s === 403 || s === 429 ? { state: "degraded", note: "GitHub is limiting requests" } : { state: "down", note: "GitHub answered " + s }; });
+  res.downloads = await timed(async () => {
+    const urls = releasesApis(), codes = await Promise.all(urls.map((u) => ghAnswers(u).catch(() => 0)));
+    const up = codes.filter((s) => s > 0 && s < 400).length;
+    if (up === codes.length) return { state: "up" };
+    if (codes.some((s) => s === 403 || s === 429)) return { state: "degraded", note: "GitHub is limiting requests" };
+    if (up) return { state: "degraded", note: "One GitHub account didn't answer (" + codes.join(", ") + "); downloads come from the other" };
+    return { state: "down", note: "GitHub answered " + codes.join(", ") };
+  });
   res.payments = config.stripe && config.stripe.secret
     ? await timed(async () => { const s = await answers(stripeApi() + "/v1/balance", { headers: { Authorization: "Bearer " + config.stripe.secret } }); return s < 500 ? { state: "up" } : { state: "down", note: "Stripe answered " + s }; })
     : { state: "off", ms: 0, note: "Payments aren't set up yet" };

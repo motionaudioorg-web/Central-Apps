@@ -9,12 +9,16 @@
 // for it, then send the browser there), so nothing is public and nobody sees a GitHub page.
 import { isOwner, isAdmin } from "./auth.js";
 import { requireStep } from "./signin.js";
+import { privateRepos, publicRepos } from "./repos.js";
 
 function bad(msg, status = 400) { const e = new Error(msg); e.status = status; return e; }
 const API = () => (process.env.EVERYTHING_GITHUB_API || process.env.BURN_GITHUB_API || "https://api.github.com").replace(/\/+$/, "");
+// every repo on both accounts (10.8.3): each account's private and public repo has its own section; kind says which
+// documents (DOCS) it carries. The first account's keep the ids "private" and "public".
+const ACCOUNT = (repo) => repo.split("/")[0];
 export const REPOS = () => [
-  { id: "private", repo: process.env.BURN_REPO || "MotionAudio/central-native", name: "Motion Audio hardware and pedal software (private)" },
-  { id: "public", repo: process.env.CC_UPDATE_REPO || "MotionAudio/Central-Apps", name: "The apps and the website (public)" },
+  ...privateRepos().map((repo, i) => ({ id: i ? "private-" + (i + 1) : "private", kind: "private", repo, name: "Motion Audio hardware and pedal software (private, " + ACCOUNT(repo) + ")" })),
+  ...publicRepos().map((repo, i) => ({ id: i ? "public-" + (i + 1) : "public", kind: "public", repo, name: "The apps and the website (public, " + ACCOUNT(repo) + ")" })),
 ];
 // what each release is, by its tag
 const GROUPS = [
@@ -78,7 +82,7 @@ function headers(accept) {
 const repoOf = (id) => { const r = REPOS().find((x) => x.id === id); if (!r) throw bad("No such repo."); return r; };
 async function gh(path, accept, redirect) {
   const r = await fetch(API() + path, { headers: headers(accept), redirect: redirect || "follow", signal: AbortSignal.timeout(20000) }).catch((e) => ({ ok: false, status: 0, why: e.message }));
-  if (r.status === 401 || r.status === 404) throw bad("GitHub didn't let the website read that. Check GITHUB_TOKEN on Render can read both repos.", 502);
+  if (r.status === 401 || r.status === 404) throw bad("GitHub didn't let the website read that. Check GITHUB_TOKEN on Render can read this account's repos.", 502);
   return r;
 }
 
@@ -104,7 +108,7 @@ async function list() {
           files: (rel.assets || []).map((a) => ({ id: a.id, name: a.name, bytes: a.size })) });
       }
       out.groups = GROUPS.map((g) => ({ id: g.id, name: g.name, releases: byGroup.get(g.id) })).filter((g) => g.releases.length);
-      for (const [, path, what] of DOCS.filter((d) => d[0] === r.id)) {
+      for (const [, path, what] of DOCS.filter((d) => d[0] === r.kind)) {
         if (path.endsWith("/")) {
           // (a folder that isn't there - moved or not made yet - is left off, not an error)
           const res = await gh(`/repos/${r.repo}/contents/${path.slice(0, -1)}`).catch(() => null);
@@ -137,7 +141,7 @@ export function routes(api, { wrap, requireUser }) {
     if (!meta.ok) throw bad("GitHub didn't answer (" + (meta.status || meta.why) + ").", 502);
     const a = await meta.json();
     let url = a.browser_download_url;
-    if (r.id === "private" || !url) {
+    if (r.kind === "private" || !url) {
       const go = await gh(`/repos/${r.repo}/releases/assets/${id}`, "application/octet-stream", "manual");
       url = go.headers && go.headers.get("location");
       if (!url) throw bad("GitHub didn't give a link for that file. Try again in a minute.", 502);
@@ -149,7 +153,7 @@ export function routes(api, { wrap, requireUser }) {
     await gate(req);
     const r = repoOf(String(req.query.repo || "")), path = String(req.query.path || "");
     if (!path || path.includes("..") || path.startsWith("/")) throw bad("Which file?");
-    if (!DOCS.some(([rid, p]) => rid === r.id && (p === path || (p.endsWith("/") && path.startsWith(p) && !path.slice(p.length).includes("/"))))) throw bad("That file isn't on the list.", 403);
+    if (!DOCS.some(([rid, p]) => rid === r.kind && (p === path || (p.endsWith("/") && path.startsWith(p) && !path.slice(p.length).includes("/"))))) throw bad("That file isn't on the list.", 403);
     const got = await gh(`/repos/${r.repo}/contents/${path.split("/").map(encodeURIComponent).join("/")}`, "application/vnd.github.raw");
     if (!got.ok) throw bad("GitHub didn't answer (" + (got.status || got.why) + ").", 502);
     const name = path.split("/").pop().replace(/[^\w.+-]+/g, "-");

@@ -61,10 +61,13 @@ function get(url, { json = false, timeout = 30000, maxBytes = 900 * 1024 * 1024,
   });
 }
 
-// where Motion Audio publishes the official releases, and the address 10.8.1 used for a planned move that didn't happen
-// (a device that saved it comes back here by itself)
-const OFFICIAL_REPO = "MotionAudio/Central-Apps";
-const OLD_REPOS = ["motionaudioorg-web/central-apps"];
+// where Motion Audio publishes the official releases: two GitHub accounts (10.8.3). A check looks at both and takes the
+// newest release either one has, so a release published on either account reaches every app; when one of them doesn't
+// answer (or isn't there), the other is enough. An update source typed in by hand (a test repo) is the only one looked at.
+const OFFICIAL_REPOS = ["MotionAudio/Central-Apps", "motionaudioorg-web/Central-Apps"];
+const OFFICIAL_REPO = OFFICIAL_REPOS[0];
+const cleanRepo = (r) => String(r || "").trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/+$/, "");
+const isOfficial = (r) => OFFICIAL_REPOS.some((o) => o.toLowerCase() === cleanRepo(r).toLowerCase());
 
 class Updater {
   /** product: the start of this app's file names, or several, newest first: ["CentralControl", "central-usage"] (Central
@@ -75,13 +78,13 @@ class Updater {
     this.file = path.join(dir, "updates.json");
     this.cfg = { repo: "", auto: true, autoInstall: true, lastCheck: 0, limit: null, limitText: "", everyone: [] };   // everyone: releases Motion Audio sent to every device (installed even past the limit)   // limit: the last full release this key gets (tenths, 94 = 9.4); null = any
     try { Object.assign(this.cfg, JSON.parse(fs.readFileSync(this.file, "utf8"))); } catch (_) { }
-    if (OLD_REPOS.includes(String(this.cfg.repo || "").trim().replace(/\/+$/, "").toLowerCase())) this.cfg.repo = "";   // 10.8.1's address for the official releases: back to the real one: the new one
+    if (isOfficial(this.cfg.repo)) this.cfg.repo = "";   // (either official address, 10.8.1's included: the official releases, both accounts)
     if (!this.cfg.repo) this.cfg.repo = process.env.CC_UPDATE_REPO != null ? process.env.CC_UPDATE_REPO : OFFICIAL_REPO;   // the official releases
     this.latest = null; this.error = null; this.busy = false; this.progress = 0;
   }
   save(cfg) {
-    if (cfg && "repo" in cfg) this.cfg.repo = String(cfg.repo || "").trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/+$/, "") || (process.env.CC_UPDATE_REPO || OFFICIAL_REPO);   // empty = the official releases
-    if (cfg && "repo" in cfg && OLD_REPOS.includes(this.cfg.repo.toLowerCase())) this.cfg.repo = OFFICIAL_REPO;
+    if (cfg && "repo" in cfg) this.cfg.repo = cleanRepo(cfg.repo) || (process.env.CC_UPDATE_REPO || OFFICIAL_REPO);   // empty = the official releases
+    if (cfg && "repo" in cfg && isOfficial(this.cfg.repo)) this.cfg.repo = OFFICIAL_REPO;   // (either account's address: the official releases, both looked at)
     if (cfg && "auto" in cfg) this.cfg.auto = !!cfg.auto;
     if (cfg && "autoInstall" in cfg) this.cfg.autoInstall = !!cfg.autoInstall;
     if (cfg && "limit" in cfg) { this.cfg.limit = cfg.limit == null || cfg.limit === "" ? null : Number(cfg.limit); this.cfg.limitText = String(cfg.limitText || ""); }
@@ -93,8 +96,12 @@ class Updater {
   // a version this app may install: within its key's updates, or one Motion Audio sent to every device
   allowed(v) { return this.cfg.limit == null || tenthsOf(v) <= this.cfg.limit || (this.cfg.everyone || []).includes(String(v)); }
   kind() { return process.platform === "win32" ? "win" : process.platform === "darwin" ? "mac" : process.env.APPIMAGE ? "appimage" : "deb"; }
-  asset() {
-    const a = (this.latest && this.latest.assets) || {}, names = Object.keys(a), k = this.kind();
+  // the GitHub repositories a check looks at: both official accounts, or the one typed in Settings
+  repos() { return isOfficial(this.cfg.repo) ? OFFICIAL_REPOS.slice() : [this.cfg.repo]; }
+  asset() { return this.assetIn(this.latest && this.latest.assets); }
+  // this computer's file of this app in a release's files ({ name: url }), or null
+  assetIn(a) {
+    a = a || {}; const names = Object.keys(a), k = this.kind();
     const want = k === "win" ? /-win-x64\.exe$/ : k === "mac" ? (process.arch === "arm64" ? /-mac-arm64\.dmg$/ : /-mac-x64\.dmg$/) : k === "appimage" ? /\.AppImage$/ : /\.deb$/;
     const arch = k === "win" || k === "mac" ? /./ : process.arch === "arm64" ? /arm64|aarch64/ : /amd64|x86_64|x64/;
     for (const product of this.products) {   // (the newest name first; a release may carry the old name too)
@@ -106,7 +113,7 @@ class Updater {
   }
   status() {
     const lt = this.latest || {};
-    return { current: this.current, repo: this.cfg.repo, auto: this.cfg.auto, autoInstall: this.cfg.autoInstall !== false, lastCheck: this.cfg.lastCheck, latest: lt.version || null, notes: (lt.notes || "").slice(0, 2000),
+    return { current: this.current, repo: this.cfg.repo, repos: this.repos(), from: lt.repo || null, auto: this.cfg.auto, autoInstall: this.cfg.autoInstall !== false, lastCheck: this.cfg.lastCheck, latest: lt.version || null, notes: (lt.notes || "").slice(0, 2000),
       available: !!(lt.version && newer(lt.version, this.current) && this.asset()), error: this.error, busy: this.busy, progress: this.progress, kind: this.kind(), phase: this.phase || null, phaseText: this.phase ? this.phaseText || "" : "",
       beyond: this.beyond || null, limitText: this.cfg.limit == null ? "" : (this.cfg.limitText || fmtTenths(this.cfg.limit)) };
   }
@@ -116,17 +123,26 @@ class Updater {
     if (!/^[^/\s]+\/[^/\s]+$/.test(this.cfg.repo || "")) { this.error = "Set the update source first (owner/repo on GitHub)."; return this.status(); }
     try {
       // the newest release this key covers (its updates go through cfg.limit; past that, the app keeps working as it is)
-      const list = await get(this.api + "/repos/" + this.cfg.repo + "/releases?per_page=40", { json: true, timeout: 15000 });
+      // every official account at once (10.8.3); one that doesn't answer is skipped, and only when none answers is it an error
+      const repos = this.repos();
+      const answers = await Promise.allSettled(repos.map((r) => get(this.api + "/repos/" + r + "/releases?per_page=40", { json: true, timeout: 15000 })));
+      if (!answers.some((a) => a.status === "fulfilled")) throw answers[0].reason;
       const found = [];
-      for (const rel of Array.isArray(list) ? list : [list]) {
-        if (!rel || rel.draft || rel.prerelease) continue;
-        const assets = {}; (rel.assets || []).forEach((a) => { assets[a.name] = a.browser_download_url; });
-        // one release carries every app; this app's own version is in its file name (central-usage-9.1.0-amd64.deb)
-        const mine = this.products.map((pr) => Object.keys(assets).map((n) => (n.match(new RegExp("^" + pr + "-(\\d+(?:\\.\\d+)*)-")) || [])[1]).filter(Boolean)[0]).filter(Boolean)[0];
-        const version = mine || String(rel.tag_name || rel.name || "").replace(/^v/i, "");
-        if (version) found.push({ version, notes: rel.body || "", assets });
-      }
-      found.sort((a, b) => (newer(a.version, b.version) ? -1 : newer(b.version, a.version) ? 1 : 0));
+      answers.forEach((ans, i) => {
+        if (ans.status !== "fulfilled") return;
+        for (const rel of Array.isArray(ans.value) ? ans.value : [ans.value]) {
+          if (!rel || rel.draft || rel.prerelease) continue;
+          const assets = {}; (rel.assets || []).forEach((a) => { assets[a.name] = a.browser_download_url; });
+          // one release carries every app; this app's own version is in its file name (central-usage-9.1.0-amd64.deb)
+          const mine = this.products.map((pr) => Object.keys(assets).map((n) => (n.match(new RegExp("^" + pr + "-(\\d+(?:\\.\\d+)*)-")) || [])[1]).filter(Boolean)[0]).filter(Boolean)[0];
+          const version = mine || String(rel.tag_name || rel.name || "").replace(/^v/i, "");
+          if (version) found.push({ version, notes: rel.body || "", assets, repo: repos[i] });
+        }
+      });
+      // newest first; the same version on both accounts: the copy that has this computer's file (its own SHA256SUMS
+      // comes with it), then the first account's
+      const has = (f) => (this.assetIn(f.assets) ? 1 : 0);
+      found.sort((a, b) => (newer(a.version, b.version) ? -1 : newer(b.version, a.version) ? 1 : has(b) - has(a)));
       const ok = found.filter((f) => this.allowed(f.version));
       this.latest = ok[0] || null;
       this.beyond = found[0] && !this.allowed(found[0].version) && newer(found[0].version, this.current) ? found[0].version : null;

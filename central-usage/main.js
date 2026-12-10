@@ -157,7 +157,8 @@ ipcMain.handle("fixtures-open", async () => {
 
 // ---- (10.2) the fixture library of real lights: the copy that came with the app, or a newer one downloaded by "Update
 // the fixture library" (published with the libraries; tools/make-fixture-library.py makes it)
-const FIXTURE_LIB_URL = "https://github.com/MotionAudio/Central-Apps/releases/download/libraries/fixture-library.json.gz";
+// (10.8.3: from both Motion Audio GitHub accounts; the newer of the two)
+const FIXTURE_LIB_URLS = ["https://github.com/MotionAudio/Central-Apps/releases/download/libraries/fixture-library.json.gz", "https://github.com/motionaudioorg-web/Central-Apps/releases/download/libraries/fixture-library.json.gz"];
 const fixtureLibFile = () => path.join(app.getPath("userData"), "fixture-library.json.gz");
 function bundledFixtureBuilt() { try { const m = /built: "(\d{4}-\d{2}-\d{2})"/.exec(fs.readFileSync(path.join(__dirname, "app", "fixtures", "fixture-library.js"), "utf8").slice(0, 600)); return m ? m[1] : ""; } catch (_) { return ""; } }
 function readFixtureLib(buf) { const j = JSON.parse(require("node:zlib").gunzipSync(buf).toString("utf8")); if (!j || j.format !== "central-fixtures" || !Array.isArray(j.fixtures) || j.fixtures.length < 100) throw new Error("that isn't a fixture library"); return j; }
@@ -166,9 +167,17 @@ ipcMain.handle("fixtures-library", () => {   // the downloaded one, when it's ne
 });
 ipcMain.handle("fixtures-update", async () => {
   try {
-    const { net } = require("electron"), r = await net.fetch(FIXTURE_LIB_URL, { cache: "no-store" });
-    if (!r.ok) return { ok: false, error: "the fixture library didn't download (" + r.status + ")" };
-    const buf = Buffer.from(await r.arrayBuffer()), j = readFixtureLib(buf);
+    const { net } = require("electron");
+    let buf = null, j = null, why = "";
+    for (const url of FIXTURE_LIB_URLS) {   // every account's copy; the newest one that reads as a fixture library
+      try {
+        const r = await net.fetch(url, { cache: "no-store" });
+        if (!r.ok) { why = why || String(r.status); continue; }
+        const b = Buffer.from(await r.arrayBuffer()), k = readFixtureLib(b);
+        if (!j || String(k.built || "") > String(j.built || "")) { buf = b; j = k; }
+      } catch (e) { why = why || (e && e.message) || String(e); }
+    }
+    if (!j) return { ok: false, error: "the fixture library didn't download (" + (why || "no answer") + ")" };
     if (String(j.built || "") <= bundledFixtureBuilt()) return { ok: true, fresh: false, built: bundledFixtureBuilt(), fixtures: j.fixtures.length };
     fs.writeFileSync(fixtureLibFile() + ".part", buf); fs.renameSync(fixtureLibFile() + ".part", fixtureLibFile());
     return { ok: true, fresh: true, built: j.built, fixtures: j.fixtures.length };

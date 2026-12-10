@@ -1,15 +1,15 @@
 // Download links on our own address (10.0). The apps and sound libraries are built and kept on GitHub, which stays the
 // back end: the website's links are /download/<app>/<platform> and /download/library/<id>, and the website sends the
 // browser on to the right file of the newest release. Nobody sees a GitHub page. The release's file list is read from
-// the GitHub API and kept 10 minutes; when GitHub can't be reached, the last list read is used, and with none at all
+// the GitHub API - the newest release of either Motion Audio account (repos.js, 10.8.3) - and kept 10 minutes; when GitHub can't be reached, the last list read is used, and with none at all
 // the visitor gets a short "try again in a minute" page from us. /install.sh is the Linux one-line installer, served
 // from here so the line people paste has our address in it.
 import { config } from "./config.js";
 import { libraries } from "./libraries.js";
+import { newestPublicRelease } from "./repos.js";
 
-const API = () => (process.env.CC_UPDATE_API || "https://api.github.com").replace(/\/+$/, "");
-const REPO = () => process.env.CC_UPDATE_REPO || "MotionAudio/Central-Apps";
-const PAGES = () => (process.env.CC_PAGES_URL || "https://motionaudio.github.io/Central-Apps").replace(/\/+$/, "");
+// where the Linux installer script is published (GitHub Pages of each account; the first that answers)
+const PAGES = () => String(process.env.CC_PAGES_URL || "https://motionaudio.github.io/Central-Apps,https://motionaudioorg-web.github.io/central-apps").split(",").map((u) => u.trim().replace(/\/+$/, "")).filter(Boolean);
 const FRESH_MS = 10 * 60e3;
 let rel = { at: 0, assets: null, version: null };
 let installSh = { at: 0, text: null };
@@ -37,12 +37,10 @@ const isPublicApp = (id) => !!APP_FILES[id] && !APP_FILES[id].owner;
 async function release() {
   if (rel.assets && Date.now() - rel.at < FRESH_MS) return rel;
   try {
-    const r = await fetch(API() + "/repos/" + REPO() + "/releases/latest", { headers: { Accept: "application/vnd.github+json", "User-Agent": "motion-audio" }, signal: AbortSignal.timeout(8000) });
-    if (!r.ok) throw new Error("GitHub answered " + r.status);
-    const j = await r.json();
+    const j = await newestPublicRelease();
     const assets = (j.assets || []).filter((a) => a && a.name && a.browser_download_url).map((a) => ({ name: a.name, url: a.browser_download_url, size: a.size || 0 }));
     if (!assets.length) throw new Error("no files");
-    rel = { at: Date.now(), assets, version: String(j.tag_name || "").replace(/^v/, "") };
+    rel = { at: Date.now(), assets, version: String(j.tag_name || "").replace(/^v/, ""), repo: j.repo };
   } catch (e) {
     if (!rel.assets) throw e;   // (no list yet: the caller says "try again")
     rel.at = Date.now() - FRESH_MS + 60e3;   // (GitHub didn't answer: the last list, asked again in a minute)
@@ -95,11 +93,15 @@ export function routes(app, { wrap }) {
   }));
   app.get("/install.sh", wrap(async (req, res) => {   // (the Linux one-liner: the script itself lives with the releases)
     if (!installSh.text || Date.now() - installSh.at > FRESH_MS) {
-      try {
-        const r = await fetch(PAGES() + "/install.sh", { headers: { "User-Agent": "motion-audio" }, signal: AbortSignal.timeout(8000) });
-        if (!r.ok) throw new Error(String(r.status));
-        installSh = { at: Date.now(), text: await r.text() };
-      } catch (_) { if (!installSh.text) return res.status(503).type("text/plain").send("echo 'The installer could not be fetched. Try again in a minute.' >&2; exit 1\n"); }
+      let text = null;
+      for (const page of PAGES()) {
+        try {
+          const r = await fetch(page + "/install.sh", { headers: { "User-Agent": "motion-audio" }, signal: AbortSignal.timeout(8000) });
+          if (r.ok) { text = await r.text(); break; }
+        } catch (_) { }
+      }
+      if (text) installSh = { at: Date.now(), text };
+      else { if (!installSh.text) return res.status(503).type("text/plain").send("echo 'The installer could not be fetched. Try again in a minute.' >&2; exit 1\n"); }
     }
     res.type("text/x-shellscript").set("Cache-Control", "no-store").send(installSh.text);
   }));

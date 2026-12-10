@@ -64,6 +64,48 @@ await cover(94, "9.4.1", "9.4.1", "9.6.0", "already on 9.4.1, covered through 9.
   try { assert.equal(st.latest, "9.6.0"); assert.equal(st.beyond, null); console.log("  ✓ covered through 9.4, but 9.6.0 was released to all devices: it installs 9.6.0"); }
   catch (e) { failures++; console.error("  ✗ everyone: latest " + st.latest + ", beyond " + st.beyond); }
 }
+// two GitHub accounts (10.8.3): the official releases are on MotionAudio/Central-Apps and motionaudioorg-web/Central-Apps;
+// a check reads both and takes the newest; one that doesn't answer is skipped; a repo typed in by hand is the only one read
+{
+  const fs = require("node:fs"), path = require("node:path");
+  const ok = (cond, label, detail) => { if (cond) console.log("  ✓ " + label); else { failures++; console.error("  ✗ " + label + (detail ? ": " + detail : "")); } };
+  const relOf = (v, files) => ({ tag_name: "v" + v, body: "notes " + v, assets: files.map((n) => ({ name: n, browser_download_url: "https://example/" + v + "/" + n })) });
+  const deb = (v) => "central-usage-" + v + "-amd64.deb";
+  let answers = {}, asked = [];
+  const two = http.createServer((req, res) => {
+    asked.push(req.url.split("?")[0]);
+    const a = answers[req.url.split("?")[0].toLowerCase()];
+    if (!a) { res.writeHead(404); return res.end("{}"); }
+    if (a === 500) { res.writeHead(500); return res.end("{}"); }
+    res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(a));
+  });
+  await new Promise((r) => two.listen(0, "127.0.0.1", r));
+  const API2 = "http://127.0.0.1:" + two.address().port, MA = "/repos/motionaudio/central-apps/releases", WEB = "/repos/motionaudioorg-web/central-apps/releases";
+  const envRepo = process.env.CC_UPDATE_REPO; delete process.env.CC_UPDATE_REPO;
+  const fresh = (saved) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cu-upd-")); if (saved) fs.writeFileSync(path.join(dir, "updates.json"), JSON.stringify(saved)); return new Updater({ product: "central-usage", current: "10.8.2", dir, api: API2 }); };
+  try {
+    answers = { [MA]: [relOf("10.8.2", [deb("10.8.2"), "SHA256SUMS"])], [WEB]: [relOf("10.8.3", [deb("10.8.3"), "SHA256SUMS"]), relOf("10.8.2", [deb("10.8.2"), "SHA256SUMS"])] };
+    let u = fresh(), st = await u.check();
+    ok(st.latest === "10.8.3" && st.available && /motionaudioorg-web/i.test(st.from) && st.repos.length === 2, "the official releases: both accounts read, the newest (10.8.3, on motionaudioorg-web) found", JSON.stringify(st));
+    ok(u.asset() && u.asset().url === "https://example/10.8.3/" + deb("10.8.3") && u.latest.assets.SHA256SUMS === "https://example/10.8.3/SHA256SUMS", "its file and its own SHA256SUMS come from the same release");
+    answers = { [MA]: [relOf("10.9.0", [deb("10.9.0"), "SHA256SUMS"])], [WEB]: [relOf("10.8.3", [deb("10.8.3"), "SHA256SUMS"])] };
+    st = await fresh().check(); ok(st.latest === "10.9.0" && /MotionAudio/.test(st.from), "a newer one on MotionAudio/Central-Apps is found too", JSON.stringify(st));
+    answers = { [MA]: 500, [WEB]: [relOf("10.8.3", [deb("10.8.3"), "SHA256SUMS"])] };
+    st = await fresh().check(); ok(st.latest === "10.8.3" && !st.error, "one account not answering: the other is enough", JSON.stringify(st));
+    answers = { [WEB]: [relOf("10.8.3", [deb("10.8.3"), "SHA256SUMS"])] };
+    st = await fresh().check(); ok(st.latest === "10.8.3" && !st.error, "one account without the repository (404): the other is enough", JSON.stringify(st));
+    answers = { [MA]: 500, [WEB]: 500 };
+    st = await fresh().check(); ok(!st.latest && st.error, "neither answers: an error, tried again later", JSON.stringify(st));
+    answers = { [MA]: [relOf("10.8.3", ["central-control-source.zip", "SHA256SUMS"])], [WEB]: [relOf("10.8.3", [deb("10.8.3"), "SHA256SUMS"])] };
+    u = fresh(); st = await u.check(); ok(st.available && u.asset() && /motionaudioorg-web/i.test(st.from), "the same version on both: the copy that has this computer's file", JSON.stringify(st));
+    u = fresh({ repo: "motionaudioorg-web/Central-Apps", auto: true });
+    ok(u.cfg.repo === "MotionAudio/Central-Apps" && u.repos().length === 2, "10.8.1's saved address: the official releases, both accounts", u.cfg.repo);
+    ok(fresh().save({ repo: "https://github.com/motionaudioorg-web/Central-Apps/" }).repos.length === 2, "typing either account's address: both accounts");
+    asked = []; answers = { "/repos/church/cc/releases": [relOf("10.9.9", [deb("10.9.9"), "SHA256SUMS"])], [MA]: [relOf("11.0.0", [deb("11.0.0")])] };
+    u = fresh(); u.save({ repo: "church/cc" }); st = await u.check();
+    ok(st.latest === "10.9.9" && asked.length === 1 && asked[0] === "/repos/church/cc/releases", "a repo typed in by hand is the only one read", JSON.stringify(asked));
+  } finally { if (envRepo != null) process.env.CC_UPDATE_REPO = envRepo; two.close(); }
+}
 // Linux .deb (10.0.1): the install runs one script under the password prompt; it says why when it fails. Here a stand-in
 // "pkexec" runs the script with stand-in apt-get / dpkg / dpkg-deb / dpkg-query on PATH.
 {

@@ -2,6 +2,8 @@
 
 The easiest way is the download page, **https://motionaudio.github.io/Central-Apps/**. Open it on the computer or phone you're installing on and it offers the right file. Every file is also on the [latest release](https://github.com/MotionAudio/Central-Apps/releases/latest) if you'd rather pick it yourself.
 
+Motion Audio publishes on two GitHub accounts, **MotionAudio/Central-Apps** and **motionaudioorg-web/Central-Apps**. The apps check both for updates (10.8.3 and later) and take the newest. If a link or command below doesn't find a release, put `motionaudioorg-web` in place of `MotionAudio` and try again.
+
 ## Which file is which
 
 `<v>` is the version, for example `10.4.1`.
