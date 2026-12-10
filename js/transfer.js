@@ -129,7 +129,7 @@
   function remember(host, name, pin, keep) { var list = pedals().filter(function (x) { return x.host !== host; }); list.unshift({ host: host, name: name || host, pin: keep ? pin : "" }); store("cpc-pedals", list.slice(0, 8)); }
   async function found() {
     var out = []; if (!driverOn()) return out;
-    try { var st = await (await fetch(MEDIA + "/sync/status", { cache: "no-store" })).json(); (st.peers || st.devices || []).forEach(function (x) { if (x.address && x.kind !== "pc") out.push({ host: x.address + (x.port && x.port !== 8080 ? ":" + x.port : ""), name: x.name || x.address }); }); } catch (_) { }
+    try { var st = await (await fetch(MEDIA + "/sync/status", { cache: "no-store" })).json(); (st.peers || st.devices || []).forEach(function (x) { if (x.address && x.kind !== "pc") out.push({ host: x.address + (x.port && x.port !== 8080 ? ":" + x.port : ""), name: (x.name || x.address) + (x.kind === "swell" ? " (Central Swell)" : ""), kind: x.kind }); }); } catch (_) { }
     return out;
   }
   function base(host) { host = String(host || "").trim().replace(/^https?:\/\//, "").replace(/\/.*$/, ""); return "http://" + (/:\d+$/.test(host) ? host : host + ":8080"); }
@@ -154,6 +154,7 @@
     d.dataset.dir = dir;
     d.innerHTML = '<form method="dialog" class="cp-form"><div class="row spread"><h2>' + (dir === "up" ? "⇪ Upload to a Central Pedal" : "⇩ Download from a Central Pedal") + '</h2><button value="cancel" data-cp="close">Close</button></div>' +
       '<label>Central Pedal<input data-cp="host" list="cpHosts" placeholder="padpedal.local or 192.168.1.50" value="' + esc(cur.host || "") + '"><datalist id="cpHosts">' + list.map(function (x) { return '<option value="' + esc(x.host) + '">' + esc(x.name) + "</option>"; }).join("") + "</datalist></label>" +
+      '<p class="small hidden" data-cp="swellNote"></p>' +
       '<label>Its pairing PIN<input data-cp="pin" inputmode="numeric" maxlength="4" autocomplete="off" type="password" value="' + esc(cur.pin || "") + '"></label>' +
       '<label class="toggle"><input type="checkbox" data-cp="keep"' + (cur.pin ? " checked" : "") + "> Remember the PIN on this " + esc(deviceName()) + "</label>" +
       (dir === "up" ? '<fieldset class="cp-mode"><label class="toggle"><input type="radio" name="cpMode" data-cpmode="set" checked> <b>Upload this set</b><small>"' + esc(project().name || "This setlist") + '" (' + n + ' songs) with its tracks, its pads and the keys / instrument sounds its songs use. It replaces the set on the pedal; this ' + esc(deviceName()) + ' keeps everything. Pedals and plugins stay on the pedal.</small></label>' +
@@ -167,6 +168,9 @@
     plan = null;
     d.showModal();
     if (dir === "up") setMode();
+    var hostIn = $("[data-cp=host]", d);
+    hostIn.addEventListener("change", function () { checkKind(hostIn.value.trim()); });
+    if (cur.host) checkKind(cur.host);
   }
   function isSetMode() { var r = dialog().querySelector("[data-cpmode=set]"); return !!(r && r.checked && dialog().dataset.dir === "up"); }
   function setMode() {   // a set always takes its songs, pads and instrument (with their sounds); the rest is up to you
@@ -188,14 +192,99 @@
     var d = dialog(), host = $("[data-cp=host]", d).value.trim(), pin = $("[data-cp=pin]", d).value.trim(), parts = picked(), dir = d.dataset.dir, mode = $("[data-cp=songMode]", d).value;
     if (!host) return say("Type the Central Pedal's name or address (its Settings → Companion devices shows it).", null, true);
     if (!/^\d{4}$/.test(pin)) return say("The PIN is 4 digits.", null, true);
-    if (!parts.length) return say("Pick something to " + (dir === "up" ? "send" : "bring back") + ".", null, true);
     busy = true; b.disabled = true;
     try {
+      if (await deviceKind(host) === "swell") {   // Central Swell plays pads only: its own upload
+        if (dir === "up") await uploadSwell(host, pin);
+        else say("Central Swell only keeps what you send it, so there's nothing to bring back from it. Upload to it from here.", null, true);
+        remember(host, null, pin, $("[data-cp=keep]", d).checked);
+        return;
+      }
+      if (!parts.length) throw new Error("Pick something to " + (dir === "up" ? "send" : "bring back") + ".");
       if (dir === "up" && isSetMode()) { if (b.dataset.cp === "send" && plan && plan.host === host) await sendSet(plan); else await prepareSet(host, pin, parts); }
       else if (dir === "up") await upload(host, pin, parts, mode); else await download(host, pin, parts, mode);
       remember(host, null, pin, $("[data-cp=keep]", d).checked);
     } catch (error) { say(String(error && error.message || error), null, true); }
     finally { busy = false; b.disabled = false; }
+  }
+
+  // ------------------------------------------------------------- Central Swell (the small pads-only pedal)
+  // It answers /api/whoami with device "swell". It gets only what it can play: each song's name, key and tempo,
+  // its pad (an imported pad sound travels as its file; a stock or Central Pads sound becomes the nearest of
+  // Central Swell's own pads), its sections as cues, and its chord chart so Central Usage can follow the cues.
+  // Tracks, the instrument, keys sounds and settings stay here.
+  var kinds = {};
+  async function deviceKind(host) {
+    if (!host) return "";
+    if (kinds[host]) return kinds[host];
+    try {
+      var ctl = window.AbortController ? new AbortController() : null, tm = ctl ? setTimeout(function () { ctl.abort(); }, 2500) : 0;
+      var r = await fetch(base(host) + "/api/whoami", { cache: "no-store", signal: ctl ? ctl.signal : undefined }); clearTimeout(tm);
+      var j = r.ok ? await r.json() : {};
+      return (kinds[host] = j && j.device === "swell" ? "swell" : "deck");
+    } catch (_) { return ""; }
+  }
+  async function checkKind(host) {
+    var d = dialog(), swell = (await deviceKind(host)) === "swell", note = $("[data-cp=swellNote]", d);
+    ["cp-mode", "cp-parts"].forEach(function (c) { var el = d.querySelector("." + c); if (el) el.classList.toggle("hidden", swell); });
+    var row = d.querySelector("[data-cp=songModeRow]"); if (row) row.classList.toggle("hidden", swell || isSetMode());
+    var up = d.querySelector("[data-cp=upNote]"); if (up && swell) up.textContent = "";
+    if (!note) return;
+    note.classList.toggle("hidden", !swell);
+    if (swell) { var w = swellSongs(); note.innerHTML = "<b>This is a Central Swell.</b> It plays pads only, so it gets " + w.songs.length + " of the " + w.total + " songs: each one's key, pad, cues and chord chart. Tracks, the instrument and settings stay here." + (w.noKey.length ? " No key yet: " + esc(w.noKey.join(", ")) + "." : ""); }
+    else if (d.dataset.dir === "up") setMode();
+  }
+  function padOf(p, s) {
+    var sel = PP.selected ? PP.selected() : 0, own = s.padSet && s.padSet.enabled && Array.isArray(s.padSet.pads) ? s.padSet.pads : null;
+    var list = own || (p.usingSongPads && p.globalPads ? p.globalPads : p.pads) || [];
+    return list[sel] || list[0] || null;
+  }
+  function swellSongs() {
+    var p = project(), songs = p.songs || [], out = [], noKey = [], samples = {};
+    songs.forEach(function (s) {
+      if (!s) return;
+      if (!s.key) { noKey.push(s.name || "Untitled"); return; }
+      var pad = padOf(p, s) || {}, t = T() && T().data ? T().data(s) : null, g = null, secs = [];
+      try { g = T() && T().grid ? T().grid(s) : null; } catch (_) { }
+      try { secs = T() && T().sectionsOf ? T().sectionsOf(s) : []; } catch (_) { secs = []; }
+      var cues = secs.map(function (x) { return { name: x.sec.name, bar: x.sec.bar, start: Math.round(x.start * 100) / 100, end: Math.round(x.end * 100) / 100, page: x.sec.page || 0, note: x.sec.note || "", color: window.PPColors ? window.PPColors.section(x.sec.name) : null }; });
+      var sheet = null; try { sheet = window.PPSheets && t ? window.PPSheets.sheetOf(s, t, g) : null; } catch (_) { sheet = null; }
+      var lib = pad.sampleId ? (p.library || []).filter(function (x) { return x && x.id === pad.sampleId; })[0] : null;
+      if (pad.sampleId) samples[pad.sampleId] = { fid: "sm-" + String(pad.sampleId).replace(/[^A-Za-z0-9_-]/g, ""), sampleId: pad.sampleId, name: String((lib && lib.name) || pad.name || "Pad").replace(/\.[A-Za-z0-9]{1,5}$/, ""), rootKey: pad.rootKey || "C",
+        ext: ((lib && lib.name) || "").split(".").length > 1 ? String(lib.name).split(".").pop().toLowerCase() : "wav" };
+      out.push({ id: s.id, name: s.name || "Untitled", key: s.key, bpm: Math.round(s.bpm || 0), pad: { voice: pad.voice || "", sampleId: pad.sampleId || null, name: pad.name || "", rootKey: pad.rootKey || "C" },
+        cues: cues, sheet: sheet, chart: s.chart ? { id: s.chart.id, name: s.chart.name, pageCount: s.chart.pageCount || 1 } : null });
+    });
+    return { songs: out, noKey: noKey, total: songs.length, samples: Object.keys(samples).map(function (k) { return samples[k]; }) };
+  }
+  async function uploadSwell(host, pin) {
+    var url = base(host), w = swellSongs();
+    if (!w.songs.length) throw new Error("None of these songs has a key yet. Central Swell plays each song's pad in its key: give the songs keys, then upload.");
+    say("Connecting to the Central Swell…", 0);
+    var begin = await post(url + "/api/pedal/begin", { code: pin, from: deviceName(), mode: "set", device: "swell" }), tok = encodeURIComponent(begin.token);
+    var sent = [], total = 0;
+    for (var i = 0; i < w.samples.length; i++) {
+      var blob = await PP.getBlob(w.samples[i].sampleId); if (!blob || !blob.size) { w.samples[i].skip = true; continue; }
+      total += blob.size; sent.push({ ref: w.samples[i], blob: blob });
+    }
+    w.samples = w.samples.filter(function (x) { return !x.skip; });
+    async function sendOne(it, n) {
+      for (var off = 0; off < it.blob.size; off += CHUNK) {
+        say("Sending pad sound " + (n + 1) + " of " + sent.length + ": " + it.ref.name, (off / Math.max(1, it.blob.size) + n) / Math.max(1, sent.length));
+        await post(url + "/api/pedal/chunk?token=" + tok + "&id=" + encodeURIComponent(it.ref.fid) + "&offset=" + off + "&total=" + it.blob.size + "&kind=sample", it.blob.slice(off, Math.min(it.blob.size, off + CHUNK)), true);
+      }
+    }
+    for (var k = 0; k < sent.length; k++) await sendOne(sent[k], k);
+    say("Sending the songs and their cues…", 1);
+    var pkg = { device: "swell", mode: "set", set: { name: project().name || "Set" }, songs: w.songs, samples: w.samples }, j = null;
+    for (var tries = 0; tries < 2; tries++) {
+      j = await post(url + "/api/pedal/commit?token=" + tok, pkg);
+      if (j.ok || !j.missing || !j.missing.length) break;
+      for (var m = 0; m < sent.length; m++) if (j.missing.indexOf(sent[m].ref.fid) > -1) await sendOne(sent[m], m);
+    }
+    if (!j || !j.ok) throw new Error((j && j.error) || "The Central Swell didn't take the songs. Press Upload again.");
+    say("✓ " + j.songs + " songs are on " + (j.name || begin.name || host) + (j.pads ? " with " + j.pads + " pad sound" + (j.pads > 1 ? "s" : "") : "") + "." +
+      (j.applied ? "" : " It switches to them when you press STOP.") + (w.noKey.length ? " Left out (no key): " + w.noKey.join(", ") + "." : ""), 1);
   }
 
   // ------------------------------------------------------------- a set (Central Pedal Control → the pedal)
@@ -492,7 +581,7 @@
     d.dataset.dir = "live";
     d.innerHTML = '<form method="dialog" class="cp-form"><div class="row spread"><h2>● Live on a Central Pedal</h2><button value="cancel" data-cp="close">Close</button></div>' +
       '<label>Central Pedal<input data-cp="host" list="cpHosts" placeholder="padpedal.local or 192.168.1.50" value="' + esc(cur.host || "") + '"><datalist id="cpHosts">' + list.map(function (x) { return '<option value="' + esc(x.host) + '">' + esc(x.name) + "</option>"; }).join("") + "</datalist></label>" +
-      '<label>Its pairing PIN<input data-cp="pin" inputmode="numeric" maxlength="4" autocomplete="off" type="password" value="' + esc(cur.pin || "") + '"></label>' +
+            '<label>Its pairing PIN<input data-cp="pin" inputmode="numeric" maxlength="4" autocomplete="off" type="password" value="' + esc(cur.pin || "") + '"></label>' +
       '<label class="toggle"><input type="checkbox" data-cp="keep"' + (cur.pin ? " checked" : "") + "> Remember the PIN on this " + esc(deviceName()) + "</label>" +
       '<div class="cp-progress hidden"><div class="cp-bar"><i></i></div><p class="small" data-cp="msg"></p></div>' +
       '<div class="row"><button class="primary" type="button" data-cp="live">● Go live</button></div>' +
@@ -506,6 +595,7 @@
     var info = null;
     try { var r = await fetch(url + "/api/info", { cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(5000) : undefined }); info = await r.json(); }
     catch (_) { throw new Error("Can't reach " + host + " - is it on, and on this network? (Its Settings → Companion devices shows its address.)"); }
+    if (info && info.device === "swell") throw new Error("That's a Central Swell. It can't be opened live from here: upload songs to it (⇪ Upload), then work it from its own screen and footswitches.");
     try { var a = await fetch(url + "/api/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: pin, name: "none" }) }); if (a.status === 403) throw new Error("pin"); }
     catch (error) { if (error.message === "pin") throw new Error("That PIN is not right - it is on the pedal under Settings → Companion devices."); }
     dialog().close();

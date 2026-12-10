@@ -20,6 +20,13 @@ Then **⇪ Upload** them to the Central Pedal (the Raspberry Pi) over the networ
   - Phones and tablets have no driver, so the stem splitter, MP3 practice mixes and library imports from a USB stick
     need a computer or the Central Pedal. Upload, Download, Central Tracks and your own files work.
 
+**Central Swell** (the small pads-only pedal) shows up in the same list, marked "(Central Swell)". Upload sees what it
+is and sends only what it plays: the songs that have a key, each with its pad, its sections as cues and its chord
+chart. An imported pad sound travels as its file; a stock or Central Pads sound becomes the nearest of Central Swell's
+own pads. Tracks, the instrument and the settings stay here. Central Swell then sends the song, its chart and the cue
+it's on to Central Usage, so every musician's chart follows its PREV / NEXT footswitches. The test is
+`node test-swell-transfer.mjs` (it needs the Central Swell program: `SWELL_BIN` and `SWELL_SHARE`).
+
 Upload needs the Central Pedal's pairing PIN. The Central Pedal shows what arrived and applies it when you say so,
 never while it plays.
 - On the Pi, the driver part is `PedalTransfer` in `pedal-driver.py`.
