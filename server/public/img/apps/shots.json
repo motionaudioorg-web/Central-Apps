@@ -637,31 +637,59 @@
   "caption": "The screen, drawn by the box's own software."
  },
  {
-  "id": "pad-pedal-render-hero",
-  "app": "Central Pad Pedal",
-  "file": "img/apps/pad-pedal/render-hero.webp",
-  "alt": "Central Pad Pedal from the front left: a 3D render of a black pedal with a low deck holding four silver footswitches marked PREV, START, STOP and NEXT in gold, then a steeper face with a gold volume slider and a 5-inch touch screen showing the key A, raised rails down both sides and the name in gold along the top.",
-  "caption": "Central Pad Pedal, rendered from its case design."
+  "id": "swell-render-hero",
+  "app": "Central Swell",
+  "file": "img/apps/swell/render-hero.webp",
+  "alt": "Central Swell from the front left: a 3D render of a black wedge-shaped pedal with a flat top, four chrome footswitches along the front with black label tiles reading PREV, START, STOP and NEXT, a touch screen in the middle showing the key A and the pad Warm Pad, a silver fader on the right with a VOLUME label, and CENTRAL SWELL engraved in gold on the left.",
+  "caption": "Central Swell, rendered from its case design."
  },
  {
-  "id": "pad-pedal-screen-playing",
-  "app": "Central Pad Pedal",
-  "file": "img/apps/pad-pedal/screen-playing.webp",
-  "alt": "The pad pedal's screen: the key A in large gold letters, the song Goodness of God, 2 of 4, the pad sound Ambient Pad, a level bar, and the four footswitches along the bottom showing Way Maker, Start, Stopped and Build My Life.",
-  "caption": "The key, the song and the pad, and what each footswitch does next."
+  "id": "swell-render-front",
+  "app": "Central Swell",
+  "file": "img/apps/swell/render-front.webp",
+  "alt": "Central Swell from the front: four chrome footswitches with their label tiles, the screen and the silver volume fader.",
+  "caption": "The front: four footswitches, the screen and the fader."
  },
  {
-  "id": "pad-pedal-screen-songs",
-  "app": "Central Pad Pedal",
-  "file": "img/apps/pad-pedal/screen-songs.webp",
-  "alt": "The pad pedal's song list: four songs, each with its key and pad, the second one highlighted.",
-  "caption": "A song list: Previous and Next step through it, key and pad together."
+  "id": "swell-render-top",
+  "app": "Central Swell",
+  "file": "img/apps/swell/render-top.webp",
+  "alt": "Central Swell from directly above: the four footswitches along the front, the screen in the middle, the fader on the right and the name on the left.",
+  "caption": "From above."
  },
  {
-  "id": "pad-pedal-screen-keys",
-  "app": "Central Pad Pedal",
-  "file": "img/apps/pad-pedal/screen-keys.webp",
-  "alt": "The pad pedal's twelve keys in a grid, with A picked.",
+  "id": "swell-render-back",
+  "app": "Central Swell",
+  "file": "img/apps/swell/render-back.webp",
+  "alt": "The back of Central Swell: a USB-C power socket, a USB socket for pads, and two quarter-inch outputs labelled L / MONO and R.",
+  "caption": "The back: power, USB for pads, L/mono and R."
+ },
+ {
+  "id": "swell-screen-playing",
+  "app": "Central Swell",
+  "file": "img/apps/swell/screen-playing.webp",
+  "alt": "Central Swell's screen: the key A, the pad Warm Pad, Playing with a level bar and the volume at 80 percent, and four tiles along the bottom showing Way Maker, Playing, Fade out and Build My Life.",
+  "caption": "The key, the pad and what each footswitch does next."
+ },
+ {
+  "id": "swell-screen-songs",
+  "app": "Central Swell",
+  "file": "img/apps/swell/screen-songs.webp",
+  "alt": "The song list: four songs, each with its key and pad, the second one highlighted.",
+  "caption": "A song list: Previous and Next step through it."
+ },
+ {
+  "id": "swell-screen-keys",
+  "app": "Central Swell",
+  "file": "img/apps/swell/screen-keys.webp",
+  "alt": "The twelve keys in a grid, with A picked.",
   "caption": "Any key, one tap."
+ },
+ {
+  "id": "swell-screen-pads",
+  "app": "Central Swell",
+  "file": "img/apps/swell/screen-pads.webp",
+  "alt": "The pads: six built-in pads in a grid, each with a coloured stripe.",
+  "caption": "Built-in pads and your own."
  }
 ]

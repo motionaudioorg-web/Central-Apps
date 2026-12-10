@@ -31,7 +31,7 @@
     const sum = plans.reduce((a, id) => a + (id === "pads" && sound.length ? 0 : (c.plans[id] || {}).cents || 0), 0);
     const every = mainIds.every((id) => plans.includes(id) || (id === "utility" && false));
     if (c.planAll && (sum >= c.planAll.cents || every)) { why.push("Those add up to " + usd(sum) + " a year. All plans is " + usd(c.planAll.cents) + " and has every sound plan, Central Pads and Central Utility."); return { all: true, cents: c.planAll.cents, why, team }; }
-    if (sound.length) why.push("Every sound plan includes Central Pads, so the pad pedal is covered.");
+    if (sound.length) why.push("Every sound plan includes Central Pads, so the pads on either pedal are covered.");
     if (need.includes("pedals")) why.push("Central Pedals runs your guitar through pedals and real cabinets in Central Usage and on the pedal.");
     if (need.includes("utility")) why.push("Central Utility has the backgrounds, slide themes, clicks and lighting looks.");
     return { plans, cents: sum, why, team };

@@ -414,28 +414,38 @@ def projects():
 
 
 def pad_pedal():
-    """/pad-pedal/: Central Pad Pedal, the pads-only pedal - what it does, the screen, coming mid 2027 (no price, no buy
-    button: the email list)"""
+    """/swell/: Central Swell (was the Central Pad Pedal), the pads-only pedal built like a small Central Deck - what it
+    does, how it looks, the screen, coming mid 2027 (no price, no buy button: the email list). /pad-pedal/ sends people to
+    /swell/. The store and the email list keep the id "pad-pedal"."""
     P = C.PAD_PEDAL
     intro = "".join(f"<p>{E(x)}</p>" for x in P["intro"])
     feats = "".join(f'<div class="fact"><h3>{E(t)}</h3><p class="muted">{E(d)}</p></div>' for t, d in P["features"])
-    shots = "".join(f'<figure>{shot_img(sid)}<figcaption>{E(SHOTS[sid]["caption"])}</figcaption></figure>' for sid in P["shots"] if sid in SHOTS)
-    ll_text = "Leave your email and I'll let you know when the Central Pad Pedal is ready, plus what's new at Motion Audio. You can leave the list anytime."
+    fig = lambda sid: f'<figure>{shot_img(sid)}<figcaption>{E(SHOTS[sid]["caption"])}</figcaption></figure>'
+    renders = "".join(fig(sid) for sid in P["renders"] if sid in SHOTS)
+    shots = "".join(fig(sid) for sid in P["shots"] if sid in SHOTS)
+    ll_text = "Leave your email and I'll let you know when Central Swell is ready, plus what's new at Motion Audio. You can leave the list anytime."
     body = (f'<section class="page-hero on-stage"><div class="wrap hero2">\n  <div><div class="crumbs"><a href="/projects/">Projects</a><span>{E(P["name"])}</span></div>\n'
-            f'  <h1 data-edit="padpedal.title">{E(P["title"])}</h1>\n  <p class="lede" data-edit="padpedal.lede">{E(P["lede"])}</p>\n'
+            f'  <h1 data-edit="swell.title">{E(P["title"])}</h1>\n  <p class="lede" data-edit="swell.lede">{E(P["lede"])}</p>\n'
             f'  <div class="ctas"><span class=buybar>{price_of("pad-pedal", "one-time")}</span><button class="btn brass soon" type="button" data-add="pad-pedal" disabled>{E(P["when"])}</button><a class="btn ghost" href="#features">What it does</a></div></div>\n'
-            f'  <figure>{shot_img("pad-pedal-render-hero", lazy=False, priority=True)}</figure>\n</div></section>\n'
-            f'<section class="pg" id="features"><div class="wrap"><div class="pg-head"><h2>{E(P["name"])}</h2></div>\n'
+            f'  <figure>{shot_img("swell-render-hero", lazy=False, priority=True)}</figure>\n</div></section>\n'
+            f'<section class="pg" id="features"><div class="wrap"><div class="pg-head"><h2>{E(P["intro_title"])}</h2></div>\n'
             f'  <div class="cb-text">{intro}</div>\n  <div class="facts" style="margin-top:1.4rem">{feats}</div></div></section>\n'
-            f'<section class="pg band" id="screen"><div class="wrap"><div class="pg-head"><h2>The screen</h2><p>Everything the footswitches don&#x27;t do is a tap away.</p></div>\n'
-            f'  <div class="render-grid">{shots}</div></div></section>\n'
+            f'<section class="pg band" id="look"><div class="wrap"><div class="pg-head"><h2>From every side</h2><p>Rendered from its case design.</p></div>\n'
+            f'  <div class="render-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">{renders}</div></div></section>\n'
+            f'<section class="pg" id="screen"><div class="wrap"><div class="pg-head"><h2>The screen</h2><p>Everything the footswitches don&#x27;t do is a tap away.</p></div>\n'
+            f'  <div class="render-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">{shots}</div></div></section>\n'
             f'<section class="pg" id="launch-list"><div class="wrap" style="max-width:640px">\n'
             f'  <div class="fact"><h3>Get it</h3><div class=buybar>{price_of("pad-pedal", "one-time")}</div><p class="muted">{E(P["price"])}</p>'
             f'<p class="muted">{E(P["note"])}</p><div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn soon" type="button" data-add="pad-pedal" disabled>{E(P["when"])}</button></div></div>\n'
             f'  {launch_form("pad-pedal", ll_text)}\n</div></section>')
-    OG_SHOT["pad-pedal"] = "pad-pedal-render-hero"
-    page("pad-pedal/index.html", "pad-pedal", "Central Pad Pedal: just pads, in any key | Motion Audio",
-         "A pedal that only does pads: four footswitches, a volume slider and a touch screen. Any key, a song list, the Central Pedal's pads and your own. Coming mid 2027.", body)
+    OG_SHOT["swell"] = "swell-render-hero"
+    page("swell/index.html", "swell", "Central Swell: just pads, in any key | Motion Audio",
+         "A small pads pedal built like a Central Deck: four footswitches, a volume fader and a touch screen. Any key, a song list, built-in pads and your own. Coming mid 2027.", body)
+    # the old address keeps working
+    OUT["pad-pedal/index.html"] = ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n<title>Central Swell | Motion Audio</title>\n'
+                                   '<link rel="canonical" href="%PUBLIC_URL%/swell/">\n<meta http-equiv="refresh" content="0; url=/swell/">\n'
+                                   '<meta name="robots" content="noindex">\n</head><body><p>The Central Pad Pedal is now called Central Swell. '
+                                   '<a href="/swell/">Go to its page</a>.</p></body></html>\n')
 
 
 def io_guide(b):
@@ -565,7 +575,7 @@ STORE = '''<section id="store" class="pg" data-section="store"><div class="wrap"
   <div id="planAll"></div>
   <div class="bundles-head" id="bundlesTop"><h4 data-edit="bundles.title">Every plan for your whole team</h4><p data-edit="bundles.lede">Each person gets a package key with every plan, Central Pads included, for a year. Hand them out on the Teams page. If someone leaves, take their key back and give it to someone else.</p></div>
   <div class="bundles" id="planBundles"></div>
-  <div class="store-sub" id="pedalTop"><h3 data-edit="pedal.title">The pedals</h3><p class="muted" data-edit="pedal.lede">The Central Pedal does it all: pads, multitracks, click, lyrics and your instrument rig. The Central Pad Pedal just plays pads. We build and test each one before it ships, and neither needs a key.</p></div>
+  <div class="store-sub" id="pedalTop"><h3 data-edit="pedal.title">The pedals</h3><p class="muted" data-edit="pedal.lede">The Central Pedal does it all: pads, multitracks, click, lyrics and your instrument rig. Central Swell just plays pads. We build and test each one before it ships, and neither needs a key.</p></div>
   <div id="pedalBuy"></div>
   <div class="store-sub" id="rackTop"><h3 data-edit="rack.title">Apps one at a time</h3><p class="muted" data-edit="rack.lede">For a church that already has a pack, or a team of one.</p></div>
   <div class="pricelist" id="rack"></div>

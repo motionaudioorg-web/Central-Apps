@@ -30,12 +30,12 @@ const GROUPS = [
 ];
 // the manuals, guides and drawings in the repos (repo id, path, what it is); folders list every file in them
 export const DOCS = [
-  ["private", "docs/PAD-PEDAL.md", "Central Pad Pedal: the guide (parts, wiring, case, SD card)"],
-  ["private", "hardware/pad-pedal/wiring/pad-pedal-wiring.pdf", "Central Pad Pedal: the wiring diagram (PDF)"],
-  ["private", "hardware/pad-pedal/case/stl/", "Central Pad Pedal: the case to print (STL)"],
+  ["private", "docs/PAD-PEDAL.md", "Central Swell: the guide (parts, wiring, case, SD card)"],
+  ["private", "hardware/pad-pedal/wiring/pad-pedal-wiring.pdf", "Central Swell: the wiring diagram (PDF)"],
+  ["private", "hardware/pad-pedal/case/stl/", "Central Swell: the case to print (STL)"],
   ["private", "hardware/pedal/docs/", "Central Pedal rev E: start here, ordering and assembly"],
   ["private", "hardware/pedal/README.md", "Central Pedal rev E: the boards and case"],
-  ["private", "hardware/pad-pedal/renders/", "Central Pad Pedal: the pictures"],
+  ["private", "hardware/pad-pedal/renders/", "Central Swell: the pictures"],
   ["private", "central-io/README.md", "Central I/O: start here"],
   ["private", "central-io/docs/manuals/", "Central I/O: the manuals"],
   ["private", "central-io/docs/SPECS.md", "Central I/O: the specs"],

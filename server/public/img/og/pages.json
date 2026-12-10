@@ -61,7 +61,7 @@
  },
  {
   "id": "sounds-pads",
-  "title": "Central Pads: pads in every key for the pad pedal",
+  "title": "Central Pads: pads in every key for both pedals",
   "kicker": "96 pads in all 12 keys. There are 37 in Central Pads, Central Pads Extra adds 35 more plus six that move in time with the song, and Central Pads More 24 mo",
   "shot": "pedal-pads"
  },
@@ -102,10 +102,10 @@
   "shot": "pedal-render-hero"
  },
  {
-  "id": "pad-pedal",
-  "title": "Central Pad Pedal: just pads, in any key",
-  "kicker": "A pedal that only does pads: four footswitches, a volume slider and a touch screen. Any key, a song list, the Central Pedal's pads and your own. Coming mid 2027.",
-  "shot": "pad-pedal-render-hero"
+  "id": "swell",
+  "title": "Central Swell: just pads, in any key",
+  "kicker": "A small pads pedal built like a Central Deck: four footswitches, a volume fader and a touch screen. Any key, a song list, built-in pads and your own. Coming mid 2027.",
+  "shot": "swell-render-hero"
  },
  {
   "id": "io",

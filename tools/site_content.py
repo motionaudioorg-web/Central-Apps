@@ -284,7 +284,7 @@ PLANS = [
      "lede": "For the musicians who don't play keys. Basses, guitars, strings, brass, woodwinds and drum kits, plus 20 drum grooves and 8 ambient loops in every key. Central Pads comes with it.",
      "highlights": ["Real basses and guitars", "Orchestral strings and brass", "20 drum grooves, from a gospel shuffle to 6/8 Celtic toms", "Ambient loops in all 12 keys, like felt piano, guitar swells, a cello drone and harp"],
      "kinds": ["preset", "sound", "loops", "loop"]},
-    {"id": "pads", "name": "Central Pads", "tag": "Pads in every key for the pad pedal",
+    {"id": "pads", "name": "Central Pads", "tag": "Pads in every key for both pedals",
      "lede": "96 pads in all 12 keys. There are 37 in Central Pads, Central Pads Extra adds 35 more plus six that move in time with the song, and Central Pads More 24 more. They're all true stereo and loop without a seam, and there are swells, risers and transitions to go with them. Every other plan includes it - and twelve plain pads come free with every app.",
      "highlights": ["Sunday Keys, the warm, airy pad most people start with", "Pads made from real piano, strings, harp and organ recordings", "Six moving pads that pulse with the song", "Swells, risers, downlifters and an arrival hit in every key", "Ambient loops and a room bed for the gaps between songs"],
      "kinds": ["pad", "loop", "loops", "sound"]},
@@ -309,7 +309,7 @@ TRACKS = {"id": "tracks", "name": "Central Tracks Unlimited", "tag": "Every trac
 PRICING_FAQ = [
     ("Do I pay once or every year?", "Church packs, the pedal and the app keys are a one-time payment. Sound plans and Central Utility renew each year, and Central Tracks Unlimited is monthly. Tax is included in every price."),
     ("What's in a church pack?", "Central Control keys for your main admin and admins, Central Usage keys for your musicians, a Central Pedal Control key and Central Services slots for your team. The pedal isn't included, so you can start with the gear you already have."),
-    ("Which sound plan do I need?", "It depends who's playing. Keys players want Central Keys, and the rest of the band wants Central Instrument. If you run the pad pedal, Central Pads covers it, and it comes with every other plan anyway. Central Plugins is for better effects, Central Pedals is for guitarists, and Central Utility is for lyric backgrounds and slide themes. If you're not sure, the helper above will pick for you."),
+    ("Which sound plan do I need?", "It depends who's playing. Keys players want Central Keys, and the rest of the band wants Central Instrument. If you run Central Swell, Central Pads covers it, and it comes with every other plan anyway. Central Plugins is for better effects, Central Pedals is for guitarists, and Central Utility is for lyric backgrounds and slide themes. If you're not sure, the helper above will pick for you."),
     ("How many devices does a sound plan work on?", "One package key works on three of your devices at the same time, as long as each one is a different app. For example, Central Usage, Central Control and your pedal."),
     ("What does a church bundle give us?", "A package key for each person on your team, with every sound plan, Central Pads and Central Utility, for a year. You hand the keys out on the Teams page and you can move one to someone else whenever you need to."),
     ("Do the apps stop working if we don't renew?", "No. Keys you've bought keep working. Central Control keys come with ten releases of updates, and you can renew for $20 whenever you like. Sound plans work for as long as the plan is active. If a plan runs out during a service, whatever is playing finishes the song first."),
@@ -691,9 +691,9 @@ PROJECTS = {
             {"id": "central-pedal", "name": "Central Pedal", "icon": "central-pedal", "chip": "Coming mid 2027", "shot": "pedal-render-hero",
              "line": "The pedal at the worship leader's feet. It plays your tracks and pads, shows the band the chart and the lyrics, and runs your guitar or keys rig, all from 8 footswitches and a 7-inch touch screen.",
              "href": "/apps/pedal/", "go": "See what it does"},
-            {"id": "pad-pedal", "name": "Central Pad Pedal", "chip": "Coming mid 2027", "shot": "pad-pedal-render-hero",
-             "line": "Just pads. Four footswitches, a volume slider and a small touch screen: start a pad in any key, step through the songs, fade it out. The same pads as the Central Pedal.",
-             "href": "/pad-pedal/", "go": "See the pad pedal"}]},
+            {"id": "swell", "name": "Central Swell", "chip": "Coming mid 2027", "shot": "swell-render-hero",
+             "line": "Just pads, in any key. A small Central Deck with four footswitches, a volume fader and a touch screen: start a pad, step through the songs, fade it out.",
+             "href": "/swell/", "go": "See Central Swell"}]},
         {"when": "July 2027", "note": "All three Central I/O boxes come out together on Kickstarter.", "items": [
             {"id": "control-box", "name": "Central I/O Control Box", "chip": "On Kickstarter, July 2027", "img": ("img/io/hero-control-box.webp", "The Control Box from the front left on a black studio floor: a black 1U rack box with one long screen showing eight in-ear mixes, a gold PAGE knob and CENTRAL in gold, a warm gold glow behind it."),
              "line": "The brain of Central I/O, at your sound desk. It puts every channel the pedal plays on its own output (The Pedal) and builds the band's in-ear mixes (The In-Ears).",
@@ -713,31 +713,36 @@ PROJECTS = {
 }
 
 
-# (10.3) Central Pad Pedal: the pads-only pedal - its own page, /pad-pedal/ (make-site.py pad_pedal). Not for sale yet:
-# no price, no buy button, just the email list.
+# (10.3) Central Swell (was Central Pad Pedal, renamed Dec 2026): the pads-only pedal, built like a small Central Deck - its
+# own page, /swell/ (make-site.py pad_pedal; /pad-pedal/ sends people there). Not for sale yet: no price, no buy button,
+# just the email list. The store and the email list still use the id "pad-pedal".
 PAD_PEDAL = {
-    "name": "Central Pad Pedal",
+    "name": "Central Swell",
     "when": "Coming mid 2027",
-    "title": "A pedal that only does pads",
-    "lede": "Pick a key, press Start, and a pad fades in under the band. Press Next and it moves to the next song's key. "
-            "That's the whole idea. It has the same pads as the Central Pedal, and it plays your own from a USB stick.",
+    "title": "Central Swell",
+    "lede": "Just pads, in any key. Pick a key, press Start and a pad swells in under the band. Press Next and it moves to the "
+            "next song's key. It's built like a small Central Deck, with the same black top, footswitches, labels and screen, and "
+            "it does the one job most worship leaders actually need.",
+    "intro_title": "A small Deck that just plays pads",
     "intro": [
         "A lot of worship leaders don't need tracks, charts or a guitar rig at their feet. They need a pad that's in the right key and "
-        "doesn't cut out between songs. So I built a smaller pedal that does just that.",
-        "It has four footswitches, one slider for the volume and a 5-inch touch screen for everything else. You can set it up in a "
+        "doesn't cut out between songs. So I took the Central Deck's look and made a smaller pedal that does just that.",
+        "It has four footswitches, one fader for the volume and a touch screen for everything else. You can set it up in a "
         "couple of minutes and forget about it for the rest of the service.",
     ],
     "features": [
-        ("Four footswitches", "Previous, Start, Stop and Next, in that order along the front. The screen shows what each one will do before you press it."),
+        ("Four footswitches", "Previous, Start, Stop and Next, each with its own label. The screen shows what each one will do before you press it."),
         ("Any key, no list needed", "With no song list, Previous and Next move the pad down or up a half step. Tap the key on the screen to jump straight to one."),
-        ("Or make a song list", "Add the songs for Sunday, each with its own key and pad. Then Previous and Next step through them."),
-        ("Nothing cuts out", "Changing the key, the song or the pad fades across. Stop fades out, and pressing Stop again cuts it right away."),
-        ("A real volume slider", "One 60 mm slider on top for the level, so you're not digging through a menu mid-song."),
-        ("The Central Pedal's pads", "The same built-in pads as the Central Pedal, Central Pads with a sound plan, and your own pad files from a USB stick. One file is enough: it plays in every key."),
+        ("Or make a song list", "Add the songs for Sunday, each with its own key and pad. Then Previous and Next step through them, key and pad together."),
+        ("Nothing cuts out", "Changing the key, the song or the pad crossfades. Stop fades out, and pressing Stop again while it's fading cuts it right away."),
+        ("A real fader", "The volume is on a fader with the Deck's ribbed silver cap, so you're never digging through a menu mid-song."),
+        ("Pads in every key", "Pads built in, Central Pads with a sound plan, and your own from a USB stick. One file is enough: it plays in all 12 keys."),
         ("Two outputs", "Left/mono and right on ¼-inch jacks, straight to your sound board."),
-        ("Plug in and play", "The pedal itself needs no account and no key. Wi-Fi is only for updates and Central Pads downloads."),
+        ("Plug in and play", "It needs no account and no key. It's on and ready about half a minute after you plug it in."),
+        ("Real software", "The screen is drawn by the pedal's own app, not a web page, so it's quick and it doesn't hang."),
     ],
-    "shots": ["pad-pedal-screen-playing", "pad-pedal-screen-songs", "pad-pedal-screen-keys"],
+    "renders": ["swell-render-front", "swell-render-top", "swell-render-back"],
+    "shots": ["swell-screen-playing", "swell-screen-songs", "swell-screen-keys", "swell-screen-pads"],
     "price": "It'll be $250, paid once, with its software already on it. It never needs a key.",
     "note": "It isn't for sale yet, and some details will change before it ships.",
 }

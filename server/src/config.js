@@ -64,8 +64,8 @@ export const PRODUCTS = {
   "pedal-control": { name: "Central Pedal Control", cents: 5000, keys: { P: 1 } },
   // soon: shown instead of the buy button, and the cart refuses it, until it ships (set here, not on the price page)
   pedal: { name: "Central Pedal (built, software installed)", cents: 65000, ships: true, hardware: true, keys: { P: 1 }, soon: "Coming mid 2027" },
-  // Central Pad Pedal: the pads-only pedal, built with its software on it (it needs no key)
-  "pad-pedal": { name: "Central Pad Pedal (built, software installed)", cents: 25000, ships: true, hardware: true, keys: {}, soon: "Coming mid 2027" },
+  // Central Swell (was the Central Pad Pedal): the pads-only pedal, built with its software on it (it needs no key)
+  "pad-pedal": { name: "Central Swell (built, software installed)", cents: 25000, ships: true, hardware: true, keys: {}, soon: "Coming mid 2027" },
 };
 // Discount codes (typed in the cart; any capitals). Staff change them on the website's price page.
 // percent codes: off everything but the built pedal (keys, packs, slots, renewals; not monthly plans); once per church.
@@ -107,7 +107,7 @@ export const PLANS = {
   plugins: { name: "Central Plugins", cents: 14000, what: "EQ, compressors, reverb, delay and more on tracks, pads, channels and the instrument, in Central Control, Central Usage and Central Pedal, plus Central Pads" },
   instrument: { name: "Central Instrument", cents: 10000, what: "Instrument sounds other than keys: bass and guitar sounds, and what the play-anything input turns your instrument into, plus Central Pads" },
   pedals: { name: "Central Pedals", cents: 7000, what: "Guitar pedals for anything with a 1/4\" or 1/8\" input: electric, bass, acoustic, keys, cello, plus Central Pads" },
-  pads: { name: "Central Pads", cents: 4000, what: "Pads in every key for the pad pedal: warm, air, choir, shimmer, strings and more" },
+  pads: { name: "Central Pads", cents: 4000, what: "Pads in every key for both pedals: warm, air, choir, shimmer, strings and more" },
   utility: { name: "Central Utility", cents: 5000, what: "More metronome clicks, lighting looks, slide templates, lyric backgrounds and graphics (lower thirds, countdowns, stage overlays) in Central Control, Central Usage and the Central Pedal" },
 };
 export const PLAN_IDS = ["keys", "plugins", "instrument", "pedals", "pads", "utility"];

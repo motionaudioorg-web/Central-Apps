@@ -32,7 +32,7 @@
         ${docs ? '<h5 class="ev-g">Manuals, guides and drawings</h5>' + docs : ""}${groups || (rp.error ? "" : '<p class="muted">Nothing matches.</p>')}</section>`;
     }).join("");
     el.innerHTML = `<h3>Everything</h3><p class="muted">Every board file, manual, SD card, app and library Motion Audio keeps, with a direct download for each. Only you and your staff see this.</p>
-      <div class="ev-bar"><input type="search" placeholder="Search (pad pedal, output box, gerber, burner…)" value="${esc(filter)}" data-ev-q><button class="btn small ghost" type="button" data-ev-fresh>Refresh</button></div>
+      <div class="ev-bar"><input type="search" placeholder="Search (Central Swell, output box, gerber, burner…)" value="${esc(filter)}" data-ev-q><button class="btn small ghost" type="button" data-ev-fresh>Refresh</button></div>
       <div class="ev-body">${parts}</div>`;
     const q = $("[data-ev-q]", el);
     q.addEventListener("input", () => { filter = q.value.trim().toLowerCase(); const at = q.selectionStart; draw(el); const n = $("[data-ev-q]", el); n.focus(); n.setSelectionRange(at, at); });
