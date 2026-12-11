@@ -2,6 +2,10 @@
 
 The short version of what changed in each release, newest first. Most versions also have their own page in this folder with the full notes.
 
+### 10.8.4
+
+Central Pedal Control uploads to Central Swell: songs with a key, each with its pad, cues and chord chart (pads only). Central Usage follows Central Swell's cues, so the charts move when the player steps them.
+
 ### 10.8.3
 
 Updates come from both of Motion Audio's GitHub accounts (MotionAudio/Central-Apps and motionaudioorg-web/Central-Apps): every app, the Central Deck and the website take the newest release either one has, and one account not answering is fine. The big pedal is now Central Deck, and the small pads pedal is Central Swell.
